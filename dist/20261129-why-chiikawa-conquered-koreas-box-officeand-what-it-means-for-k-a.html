@@ -808,6 +808,8 @@
   }
 
   .article-hero-figure {
+    position: relative;
+    overflow: hidden;
     margin: 0 0 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -819,13 +821,33 @@
     display: block;
   }
 
-  .article-hero-caption {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    letter-spacing: 0.02em;
-    line-height: 1.45;
+  .article-hero-caption,
+  .article-inline-caption,
+  .gallery-item figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin: 0;
+    border-top: none;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .fig-caption-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
   }
 
   .dossier-box {
@@ -892,6 +914,8 @@
   }
 
   .article-inline-figure {
+    position: relative;
+    overflow: hidden;
     margin: 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -902,14 +926,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .article-inline-caption {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.45;
   }
 
   .article-gallery {
@@ -941,6 +957,8 @@
   }
 
   .gallery-item {
+    position: relative;
+    overflow: hidden;
     margin: 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -951,14 +969,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .gallery-item figcaption {
-    padding: 0.45rem 0.65rem;
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.4;
   }
 
   .photo-lightbox {
@@ -1138,7 +1148,7 @@
 
       <figure class="article-hero-figure">
         <img src="https://newsimg.koreatimes.co.kr/2026/11/24/b5cd171e-d73e-4bc0-83ee-11e14c3d708b.jpeg" alt="Why 'Chiikawa' Conquered Korea's Box Office—And What It Means for K-Animation" />
-        <figcaption class="article-hero-caption">Moviegoers gather at a Seoul multiplex as animated features dominate the local box office. (Photo: The Korea Times)</figcaption>
+        <figcaption class="article-hero-caption"><span class="fig-caption-text">Moviegoers gather at a Seoul multiplex as animated features dominate the local box office. (Photo: The Korea Times)</span></figcaption>
       </figure>
 
       <section class="dossier-box" aria-label="K-Context Summary">
@@ -1155,12 +1165,12 @@
         <h2>The Cute-Yet-Cruel Phenomenon</h2><p>In a year defined by shifting theatrical habits, an unlikely champion has emerged at the South Korean box office. <em>Chiikawa the Movie: The Secret of the Mermaid Island</em> recently surpassed 3 million tickets sold in Korea, overtaking Hollywood heavyweights like <em>Toy Story 5</em> to become the highest-grossing animated film released in the country this year.</p><p>On the surface, the Japanese hit looks like standard kawaii fare, packed with pastel-colored, diminutive creatures. Beneath the adorable exterior, however, lies a surprisingly sharp reflection of modern anxieties. The story's exploration of the hardships of labor and the quiet cruelty of reality has struck a deep chord with audiences far beyond its original fanbase.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/24/ca041a99-c3be-415c-b8f5-e87652f4dc68.jpg" alt="Why 'Chiikawa' Conquered Korea's Box Office—And What It Means for K-Animation" class="js-zoomable" data-caption="Moviegoers gather at a Seoul multiplex as animated features dominate the local box office. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">Moviegoers gather at a Seoul multiplex as animated features dominate the local box office. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">Moviegoers gather at a Seoul multiplex as animated features dominate the local box office. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>Cross-Generational Appeal in Seoul</h2><p>According to audience data from CGV, South Korea's largest multiplex chain, the film's success is driven overwhelmingly by adults. Viewers in their 20s account for the largest share at 39 percent, while those in their 30s and 40s each represent roughly 20 percent. Teens make up just 12 percent of ticket buyers.</p><p>Distributor Daewon Media credited the milestone to the film's ability to transcend the conventional limits of niche animation and attract mainstream moviegoers. Having already drawn approximately 13 million viewers in Japan, <em>Chiikawa</em> proves that animated storytelling—when paired with emotional resonance—can command the same cultural weight as live-action tentpoles.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/24/ad0f9e68-52f2-4d2f-9b97-8fd6a3836081.png?w=728" alt="Why 'Chiikawa' Conquered Korea's Box Office—And What It Means for K-Animation" class="js-zoomable" data-caption="Moviegoers gather at a Seoul multiplex as animated features dominate the local box office. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">Moviegoers gather at a Seoul multiplex as animated features dominate the local box office. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">Moviegoers gather at a Seoul multiplex as animated features dominate the local box office. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>Korea's Search for an Animated Blockbuster</h2><p>While Korean live-action cinema and K-Dramas continue to dominate global streaming charts, the domestic box office triumph of Japanese animation has sparked fresh conversation in Seoul. Industry observers note that despite Korea's powerhouse status in webtoons and visual effects, the nation is still searching for its own homegrown animated blockbuster capable of matching this scale.</p><p>As Asian animation continues its global surge, the appetite for nuanced, adult-oriented animated features in Korea is undeniable. The challenge—and opportunity—for Korean creators now lies in translating their unmatched storytelling instincts into original animated worlds that can captivate both local multiplexes and international audiences.</p>
       </div>

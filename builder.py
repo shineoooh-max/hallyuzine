@@ -261,7 +261,7 @@ def inject_inline_images(body_html: str, inline_images: list[str], caption: str,
             f"""
             <figure class="article-inline-figure">
               <img src="{img_u}" alt="{alt_title}" class="js-zoomable" data-caption="{caption}" loading="lazy" />
-              <figcaption class="article-inline-caption">{caption}</figcaption>
+              <figcaption class="article-inline-caption"><span class="fig-caption-text">{caption}</span></figcaption>
             </figure>
             """
             for img_u in inline_images[:2]
@@ -275,7 +275,7 @@ def inject_inline_images(body_html: str, inline_images: list[str], caption: str,
         fig_html = f"""
         <figure class="article-inline-figure">
           <img src="{img_u}" alt="{alt_title}" class="js-zoomable" data-caption="{caption}" loading="lazy" />
-          <figcaption class="article-inline-caption">{caption}</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">{caption}</span></figcaption>
         </figure>
         """
         idx = match.start()
@@ -290,7 +290,7 @@ def render_photo_gallery(gallery_images: list[str], caption: str, alt_title: str
         f"""
         <figure class="gallery-item">
           <img src="{img_u}" alt="{alt_title}" class="js-zoomable" data-caption="{caption}" loading="lazy" />
-          <figcaption>{caption}</figcaption>
+          <figcaption><span class="fig-caption-text">{caption}</span></figcaption>
         </figure>
         """
         for img_u in gallery_images[:2]

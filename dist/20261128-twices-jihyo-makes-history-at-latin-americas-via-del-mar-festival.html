@@ -808,6 +808,8 @@
   }
 
   .article-hero-figure {
+    position: relative;
+    overflow: hidden;
     margin: 0 0 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -819,13 +821,33 @@
     display: block;
   }
 
-  .article-hero-caption {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    letter-spacing: 0.02em;
-    line-height: 1.45;
+  .article-hero-caption,
+  .article-inline-caption,
+  .gallery-item figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin: 0;
+    border-top: none;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .fig-caption-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
   }
 
   .dossier-box {
@@ -892,6 +914,8 @@
   }
 
   .article-inline-figure {
+    position: relative;
+    overflow: hidden;
     margin: 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -902,14 +926,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .article-inline-caption {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.45;
   }
 
   .article-gallery {
@@ -941,6 +957,8 @@
   }
 
   .gallery-item {
+    position: relative;
+    overflow: hidden;
     margin: 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -951,14 +969,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .gallery-item figcaption {
-    padding: 0.45rem 0.65rem;
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.4;
   }
 
   .photo-lightbox {
@@ -1138,7 +1148,7 @@
 
       <figure class="article-hero-figure">
         <img src="https://newsimg.koreatimes.co.kr/2026/11/28/bbcb3c47-59ac-4964-9c67-8f6085725389.jpeg" alt="TWICE's Jihyo Makes History at Latin America's Viña del Mar Festival" />
-        <figcaption class="article-hero-caption">Jihyo commands the stage during a solo performance in Seoul. (Photo: The Korea Times)</figcaption>
+        <figcaption class="article-hero-caption"><span class="fig-caption-text">Jihyo commands the stage during a solo performance in Seoul. (Photo: The Korea Times)</span></figcaption>
       </figure>
 
       <section class="dossier-box" aria-label="K-Context Summary">
@@ -1155,7 +1165,7 @@
         <h2>A Historic Solo Milestone in Chile</h2><p>Jihyo, the commanding leader and main vocalist of global K-pop sensation TWICE, is set to make history on one of Latin America's grandest musical stages. Her agency, Emit House, confirmed that the singer will perform at the 2027 Viña del Mar International Song Festival in February 2027. Launched in 1960, the Chilean festival is celebrated as one of the longest-running and most prestigious music events in the region, boasting a cultural legacy spanning more than six decades.</p><p>While K-pop girl group NMIXX has previously graced the Viña del Mar stage, Jihyo will officially become the first K-pop solo artist to perform at the festival. Known for her explosive vocal range, athletic choreography, and undeniable stage presence, Jihyo's selection underscores both her individual star power and the surging appetite for Korean pop music across Latin America.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/28/8660b671-41e8-481f-b2ad-2fd0889c41fe.png" alt="TWICE's Jihyo Makes History at Latin America's Viña del Mar Festival" class="js-zoomable" data-caption="Jihyo commands the stage during a solo performance in Seoul. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">Jihyo commands the stage during a solo performance in Seoul. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">Jihyo commands the stage during a solo performance in Seoul. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>The Emit House Era Begins</h2><p>The festival announcement arrives at a pivotal moment in Jihyo's career. After spending an extraordinary 21 years with JYP Entertainment—spanning her decade-long trainee period and her 2015 debut with TWICE—the artist recently parted ways with the powerhouse agency to establish her own independent company, Emit House.</p><p>Speaking on her decision to branch out, Jihyo emphasized her desire for creative autonomy and personal growth. "I want to freely explore even the possibilities within myself that I haven't discovered yet," she shared. "As I continue my work in new ways, I will approach every decision and activity with greater care and responsibility." Securing a spot at a premier international festival so early in Emit House's tenure signals an ambitious, globally minded trajectory for her solo endeavors.</p><h2>K-Pop's Expanding Latin American Footprint</h2><p>Jihyo's upcoming appearance in Chile reflects a broader, undeniable shift in the global music landscape. Latin America has rapidly evolved into one of K-pop's most passionate and lucrative markets, with stadium tours and festival bookings becoming increasingly common for Korean acts.</p><p>By stepping onto the Viña del Mar stage as a solo headliner, Jihyo is not only cementing her status as a premier soloist but also bridging two vibrant musical cultures. For international fans, February 2027 promises a landmark performance that celebrates both a storied Latin American institution and the next chapter of one of K-pop's most respected voices.</p>
       </div>

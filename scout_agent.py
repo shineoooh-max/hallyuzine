@@ -491,7 +491,7 @@ def run_scout() -> None:
         print(f"[Scout] 통과 ({score}점) [{verdict['category'].upper()}] IMGS({len(images)}): {cand['raw_title']}", flush=True)
 
     queue.sort(key=lambda x: (int(x.get("score", 0)), x.get("collected_at", "")), reverse=True)
-    queue = queue[:30]
+    queue = queue[:5]
 
     with open(config.CURATED_QUEUE_PATH, "w", encoding="utf-8") as f:
         json.dump(queue, f, ensure_ascii=False, indent=2)

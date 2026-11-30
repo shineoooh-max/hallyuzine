@@ -808,6 +808,8 @@
   }
 
   .article-hero-figure {
+    position: relative;
+    overflow: hidden;
     margin: 0 0 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -819,13 +821,33 @@
     display: block;
   }
 
-  .article-hero-caption {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    letter-spacing: 0.02em;
-    line-height: 1.45;
+  .article-hero-caption,
+  .article-inline-caption,
+  .gallery-item figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin: 0;
+    border-top: none;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .fig-caption-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
   }
 
   .dossier-box {
@@ -892,6 +914,8 @@
   }
 
   .article-inline-figure {
+    position: relative;
+    overflow: hidden;
     margin: 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -902,14 +926,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .article-inline-caption {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.45;
   }
 
   .article-gallery {
@@ -941,6 +957,8 @@
   }
 
   .gallery-item {
+    position: relative;
+    overflow: hidden;
     margin: 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -951,14 +969,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .gallery-item figcaption {
-    padding: 0.45rem 0.65rem;
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.4;
   }
 
   .photo-lightbox {
@@ -1138,7 +1148,7 @@
 
       <figure class="article-hero-figure">
         <img src="https://img.hankyung.com/photo/202611/03.46546390.1.jpg" alt="Go Ah-sung Captivates in Effortless Seoul Appearance" />
-        <figcaption class="article-hero-caption">Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</figcaption>
+        <figcaption class="article-hero-caption"><span class="fig-caption-text">Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</span></figcaption>
       </figure>
 
       <section class="dossier-box" aria-label="K-Context Summary">
@@ -1155,12 +1165,12 @@
         <h2>A Poised Presence in the Spotlight</h2><p>Go Ah-sung has never been one to chase fleeting trends, yet every time she steps onto a Seoul red carpet or appears at a public showcase, she commands immediate attention. Her latest appearance has once again sparked admiration among fans and fashion observers alike, highlighting a timeless, understated elegance that feels distinctly modern. Rather than relying on maximalist styling, the actress leans into clean silhouettes and natural poise, proving that true star power lies in quiet confidence.</p>
         <figure class="article-inline-figure">
           <img src="https://img.hankyung.com/photo/202611/03.46546392.1.jpg" alt="Go Ah-sung Captivates in Effortless Seoul Appearance" class="js-zoomable" data-caption="Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)" loading="lazy" />
-          <figcaption class="article-inline-caption">Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</span></figcaption>
         </figure>
         <h2>From Child Prodigy to Cultural Fixture</h2><p>For international audiences, Go Ah-sung’s face is inextricably linked to some of Korean cinema’s most defining global moments. Having made an unforgettable impression as a teenager in Bong Joon-ho’s 2006 monster-movie masterpiece <em>The Host</em>, she later reunited with the Oscar-winning director for the sci-fi epic <em>Snowpiercer</em>. Over the past two decades, she has navigated the transition from child prodigy to leading woman with rare grace, consistently choosing projects that prioritize substance over spectacle.</p>
         <figure class="article-inline-figure">
           <img src="https://img.hankyung.com/photo/202611/03.46546394.1.jpg" alt="Go Ah-sung Captivates in Effortless Seoul Appearance" class="js-zoomable" data-caption="Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)" loading="lazy" />
-          <figcaption class="article-inline-caption">Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</span></figcaption>
         </figure>
         <h2>The Evolution of Effortless Seoul Style</h2><p>In recent years, Go Ah-sung’s off-screen aesthetic has garnered just as much acclaim as her performances in hits like <em>Samjin Company English Class</em> and <em>Life on Mars</em>. She embodies a sophisticated, intellectual approach to contemporary Korean fashion—one that favors tailored minimalism, soft textures, and a refreshing authenticity. As Korean cinema and Seoul street style continue to shape global tastes, Go Ah-sung remains a compelling figure: an artist whose enduring appeal grows richer with every passing year.</p>
       </div>
@@ -1172,13 +1182,13 @@
         
         <figure class="gallery-item">
           <img src="https://img.hankyung.com/photo/202611/03.46546395.1.jpg" alt="Go Ah-sung Captivates in Effortless Seoul Appearance" class="js-zoomable" data-caption="Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)" loading="lazy" />
-          <figcaption>Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</figcaption>
+          <figcaption><span class="fig-caption-text">Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</span></figcaption>
         </figure>
         
 
         <figure class="gallery-item">
           <img src="https://img.hankyung.com/photo/202611/03.46546393.1.jpg" alt="Go Ah-sung Captivates in Effortless Seoul Appearance" class="js-zoomable" data-caption="Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)" loading="lazy" />
-          <figcaption>Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</figcaption>
+          <figcaption><span class="fig-caption-text">Go Ah-sung greets photographers with a poised smile in Seoul. (Photo: Korea Economic Daily)</span></figcaption>
         </figure>
         
       </div>

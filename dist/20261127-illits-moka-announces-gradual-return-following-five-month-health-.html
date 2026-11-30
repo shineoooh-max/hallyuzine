@@ -808,6 +808,8 @@
   }
 
   .article-hero-figure {
+    position: relative;
+    overflow: hidden;
     margin: 0 0 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -819,13 +821,33 @@
     display: block;
   }
 
-  .article-hero-caption {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    letter-spacing: 0.02em;
-    line-height: 1.45;
+  .article-hero-caption,
+  .article-inline-caption,
+  .gallery-item figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin: 0;
+    border-top: none;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .fig-caption-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
   }
 
   .dossier-box {
@@ -892,6 +914,8 @@
   }
 
   .article-inline-figure {
+    position: relative;
+    overflow: hidden;
     margin: 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -902,14 +926,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .article-inline-caption {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.45;
   }
 
   .article-gallery {
@@ -941,6 +957,8 @@
   }
 
   .gallery-item {
+    position: relative;
+    overflow: hidden;
     margin: 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -951,14 +969,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .gallery-item figcaption {
-    padding: 0.45rem 0.65rem;
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.4;
   }
 
   .photo-lightbox {
@@ -1138,7 +1148,7 @@
 
       <figure class="article-hero-figure">
         <img src="https://newsimg.koreatimes.co.kr/2026/11/27/b864cf70-fd0d-44ee-8bc3-d5a67fc79c28.jpeg" alt="ILLIT’s Moka Announces Gradual Return Following Five-Month Health Hiatus" />
-        <figcaption class="article-hero-caption">Moka of ILLIT performing on stage during a promotional showcase. (Photo: The Korea Times)</figcaption>
+        <figcaption class="article-hero-caption"><span class="fig-caption-text">Moka of ILLIT performing on stage during a promotional showcase. (Photo: The Korea Times)</span></figcaption>
       </figure>
 
       <section class="dossier-box" aria-label="K-Context Summary">
@@ -1155,12 +1165,12 @@
         <h2>A Heartfelt Message to GLLITs</h2><p>After five months away from the spotlight, ILLIT’s Moka is finally ready to step back onto the stage. On Friday, the Japanese vocalist took to the global fan community platform Weverse to share the welcome news with GLLITs, the group’s dedicated international fandom. Her message was filled with warmth, relief, and deep appreciation for those who stood by her during her recovery.</p><p>“First of all, thank you so, so much to all the GLLITs who have been waiting for me,” Moka wrote. “Thanks to the fans who waited for me and everyone who helped me, I’m able to greet you like this once again.” She added that she had been eagerly anticipating this moment, promising to ease back into schedules alongside her bandmates while asking fans for their continued patience.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/27/5a672afa-91d4-47e7-b6e7-3fbcd2325637.jpg" alt="ILLIT’s Moka Announces Gradual Return Following Five-Month Health Hiatus" class="js-zoomable" data-caption="Moka of ILLIT performing on stage during a promotional showcase. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">Moka of ILLIT performing on stage during a promotional showcase. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">Moka of ILLIT performing on stage during a promotional showcase. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>Navigating the Road to Recovery</h2><p>Moka’s journey back to full health has been a careful and deliberate process. The singer initially paused her activities in April due to health concerns, making a brief return in May before stepping back once again on June 19. While the extended absence sparked concern among global listeners, the decision underscored a growing industry emphasis on prioritizing artist well-being over grueling promotional cycles.</p><p>Throughout her hiatus, the remaining four members of ILLIT—Yunah, Minju, Wonhee, and Iroha—continued to represent the group, keeping their momentum alive while holding space for Moka’s eventual return. Fans flooded social media with messages of encouragement, turning every update into a celebration of solidarity.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/27/8f73a34d-36a8-413c-84c0-16e269e1a13e.jpg?w=728" alt="ILLIT’s Moka Announces Gradual Return Following Five-Month Health Hiatus" class="js-zoomable" data-caption="Moka of ILLIT performing on stage during a promotional showcase. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">Moka of ILLIT performing on stage during a promotional showcase. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">Moka of ILLIT performing on stage during a promotional showcase. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>Looking Ahead to a Five-Member Future</h2><p>With Moka’s gradual return now underway, anticipation is building for ILLIT’s next chapter as a complete five-member act. Since their debut, the group has captivated global audiences with their dreamy, energetic sound and crisp choreography, quickly establishing themselves as one of K-pop’s most promising fifth-generation acts.</p><p>In closing her letter, Moka offered a simple wish for her supporters: “I hope GLLITs are always happy and surrounded by good things. I’m always grateful, and I love you.” As she slowly rejoins group activities, the international K-pop community is ready to welcome her back with open arms.</p>
       </div>

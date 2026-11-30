@@ -808,6 +808,8 @@
   }
 
   .article-hero-figure {
+    position: relative;
+    overflow: hidden;
     margin: 0 0 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -819,13 +821,33 @@
     display: block;
   }
 
-  .article-hero-caption {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    letter-spacing: 0.02em;
-    line-height: 1.45;
+  .article-hero-caption,
+  .article-inline-caption,
+  .gallery-item figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin: 0;
+    border-top: none;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .fig-caption-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
   }
 
   .dossier-box {
@@ -892,6 +914,8 @@
   }
 
   .article-inline-figure {
+    position: relative;
+    overflow: hidden;
     margin: 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -902,14 +926,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .article-inline-caption {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.45;
   }
 
   .article-gallery {
@@ -941,6 +957,8 @@
   }
 
   .gallery-item {
+    position: relative;
+    overflow: hidden;
     margin: 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -951,14 +969,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .gallery-item figcaption {
-    padding: 0.45rem 0.65rem;
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.4;
   }
 
   .photo-lightbox {
@@ -1138,7 +1148,7 @@
 
       <figure class="article-hero-figure">
         <img src="https://newsimg.koreatimes.co.kr/2026/11/27/2e4fcb61-ce9b-4ef3-825c-e16f530da56d.jpeg" alt="Seoul’s Underground Punk Haven Club SHARP to Close After a Decade" />
-        <figcaption class="article-hero-caption">The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</figcaption>
+        <figcaption class="article-hero-caption"><span class="fig-caption-text">The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</span></figcaption>
       </figure>
 
       <section class="dossier-box" aria-label="K-Context Summary">
@@ -1155,12 +1165,12 @@
         <h2>A Decade of Noise in Mangwon-dong</h2><p>For ten years, a modest basement in western Seoul’s Mangwon-dong neighborhood served as a vital sanctuary for South Korea’s underground music community. Club SHARP, a gritty, intimate venue dedicated to punk, hardcore, and independent sound, has announced it will permanently close its doors at the end of the year.</p><p>The news arrived via an emotional Instagram post on October 18 from owner Ryu Jin-suk, a prominent figure in the local scene known as the frontman of ska-punk outfit Skasucks and a member of Seoul Dolmangchi. From sweaty weekend gigs to touring international acts, the venue built a reputation as an essential stop for anyone seeking the city’s unfiltered musical pulse.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/27/da765509-75cc-402d-ac43-c31f5f348d2c.jpg" alt="Seoul’s Underground Punk Haven Club SHARP to Close After a Decade" class="js-zoomable" data-caption="The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>The Weight of Keeping the Lights On</h2><p>In his candid statement, Ryu revealed that the decision had been weighing on him for months. “The decision was made a month or two ago, but it’s been hard to bring myself to write this announcement,” he shared with followers, underscoring the deep personal toll of stepping away from a decade-long labor of love.</p><p>Unlike venues forced out by sudden disputes or single dramatic incidents, Club SHARP’s closure stems from the quiet, relentless reality of sustaining an independent space. “The reason is simple,” Ryu explained. “It’s becoming too difficult to keep going.” His words resonate with small-venue operators worldwide who face rising operational costs and shifting nightlife habits in major metropolises.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/27/c3b901c1-8e92-49dd-86b4-25893130934f.jpg?w=728" alt="Seoul’s Underground Punk Haven Club SHARP to Close After a Decade" class="js-zoomable" data-caption="The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>A Lasting Legacy for Seoul’s Indie Scene</h2><p>While K-pop’s global juggernaut dominates international headlines, spaces like Club SHARP have long formed the beating heart of Seoul’s alternative culture. Over the past decade, the basement stage provided emerging bands with a crucial platform to hone their craft, gave independent promoters a reliable home, and offered curious listeners a rare chance to discover raw, unfiltered talent.</p><p>As the year draws to a close, the local music community is preparing to bid farewell to a venue that prioritized passion over profit. Though Club SHARP’s physical doors will soon shut, the friendships forged and the sonic memories created within its walls will continue to echo through Seoul’s underground scene for years to come.</p>
       </div>
@@ -1172,13 +1182,13 @@
         
         <figure class="gallery-item">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/27/ba1d5967-3c61-49a2-a570-5bc8abc69e9d.jpg?w=600" alt="Seoul’s Underground Punk Haven Club SHARP to Close After a Decade" class="js-zoomable" data-caption="The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption>The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</figcaption>
+          <figcaption><span class="fig-caption-text">The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</span></figcaption>
         </figure>
         
 
         <figure class="gallery-item">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/27/743c6d01-f93b-4a83-8db3-e793ebc7e961.jpg?w=659" alt="Seoul’s Underground Punk Haven Club SHARP to Close After a Decade" class="js-zoomable" data-caption="The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption>The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</figcaption>
+          <figcaption><span class="fig-caption-text">The basement entrance of Club SHARP in Seoul's Mangwon-dong neighborhood. (Photo: The Korea Times)</span></figcaption>
         </figure>
         
       </div>

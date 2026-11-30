@@ -808,6 +808,8 @@
   }
 
   .article-hero-figure {
+    position: relative;
+    overflow: hidden;
     margin: 0 0 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -819,13 +821,33 @@
     display: block;
   }
 
-  .article-hero-caption {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    letter-spacing: 0.02em;
-    line-height: 1.45;
+  .article-hero-caption,
+  .article-inline-caption,
+  .gallery-item figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin: 0;
+    border-top: none;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .fig-caption-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
   }
 
   .dossier-box {
@@ -892,6 +914,8 @@
   }
 
   .article-inline-figure {
+    position: relative;
+    overflow: hidden;
     margin: 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -902,14 +926,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .article-inline-caption {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.45;
   }
 
   .article-gallery {
@@ -941,6 +957,8 @@
   }
 
   .gallery-item {
+    position: relative;
+    overflow: hidden;
     margin: 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -951,14 +969,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .gallery-item figcaption {
-    padding: 0.45rem 0.65rem;
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.4;
   }
 
   .photo-lightbox {
@@ -1138,7 +1148,7 @@
 
       <figure class="article-hero-figure">
         <img src="https://newsimg.koreatimes.co.kr/2026/11/27/60fb1d1a-fa4d-408f-8373-bd80e1fdc77e.jpeg" alt="After 27 Years in Seoul, One Entrepreneur Turns Success Into Community Care" />
-        <figcaption class="article-hero-caption">Sanghrajka Himansu Naresh visits a local welfare facility in Seoul's Yongsan District. (Photo: The Korea Times)</figcaption>
+        <figcaption class="article-hero-caption"><span class="fig-caption-text">Sanghrajka Himansu Naresh visits a local welfare facility in Seoul's Yongsan District. (Photo: The Korea Times)</span></figcaption>
       </figure>
 
       <section class="dossier-box" aria-label="K-Context Summary">
@@ -1155,7 +1165,7 @@
         <h2>A Quarter-Century Rooted in Yongsan</h2><p>For nearly three decades, Sanghrajka Himansu Naresh has called Seoul home. Arriving in South Korea from India in 1999, the 46-year-old entrepreneur has spent 27 years building both a thriving business and a deep connection to his neighborhood in Yongsan District. Now, he is channeling that long-standing gratitude into a dedicated mission of giving back to the city's most vulnerable residents.</p><p>In a recent initiative organized alongside the Yongsan District office, Naresh donated 10 million won ($6,800) worth of essential goods to two local welfare institutions. Rather than simply writing a check, he personally visited the facilities to ensure his contributions directly addressed their most urgent, day-to-day needs.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/27/ac784087-84be-4a8d-b403-e8118a68b5be.jpg" alt="After 27 Years in Seoul, One Entrepreneur Turns Success Into Community Care" class="js-zoomable" data-caption="Sanghrajka Himansu Naresh visits a local welfare facility in Seoul's Yongsan District. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">Sanghrajka Himansu Naresh visits a local welfare facility in Seoul's Yongsan District. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">Sanghrajka Himansu Naresh visits a local welfare facility in Seoul's Yongsan District. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>Targeted Support Where It Matters Most</h2><p>At Yeongnak Ania's House, a specialized care facility for individuals with severe disabilities, Naresh provided a specialized medical bed and two oxygen concentrators to significantly improve the quality of care for residents. Meanwhile, at Yeongnak Borinwon, a local orphanage, he delivered seasonal winter clothing and shoes to help keep children warm through the harsh Korean winter.</p><p>This hands-on approach reflects a broader, sustained commitment that began last year. Every month, Naresh sets aside approximately 1 million won worth of goods, carefully selecting items tailored to the evolving needs of the community.</p><h2>A Blueprint for Global Seoul</h2><p>As Seoul continues to evolve into a truly cosmopolitan hub—famed globally for its pop culture, fashion, and dynamic lifestyle—stories like Naresh's highlight another vital side of the city: its growing multicultural heart. His quiet, consistent generosity serves as a powerful reminder that international residents are not just observers of Korean society, but active, caring pillars of their local neighborhoods.</p><p>By bridging cultures through everyday kindness, Naresh is helping redefine what it means to belong in modern Seoul, proving that home is ultimately defined by how we care for the people around us.</p>
       </div>

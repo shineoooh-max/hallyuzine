@@ -808,6 +808,8 @@
   }
 
   .article-hero-figure {
+    position: relative;
+    overflow: hidden;
     margin: 0 0 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -819,13 +821,33 @@
     display: block;
   }
 
-  .article-hero-caption {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    letter-spacing: 0.02em;
-    line-height: 1.45;
+  .article-hero-caption,
+  .article-inline-caption,
+  .gallery-item figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin: 0;
+    border-top: none;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .fig-caption-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
   }
 
   .dossier-box {
@@ -892,6 +914,8 @@
   }
 
   .article-inline-figure {
+    position: relative;
+    overflow: hidden;
     margin: 1.75rem 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -902,14 +926,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .article-inline-caption {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.72rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.45;
   }
 
   .article-gallery {
@@ -941,6 +957,8 @@
   }
 
   .gallery-item {
+    position: relative;
+    overflow: hidden;
     margin: 0;
     border: var(--border-thin);
     background-color: var(--paper-card);
@@ -951,14 +969,6 @@
     height: auto;
     display: block;
     cursor: zoom-in;
-  }
-
-  .gallery-item figcaption {
-    padding: 0.45rem 0.65rem;
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    border-top: var(--border-thin);
-    line-height: 1.4;
   }
 
   .photo-lightbox {
@@ -1138,7 +1148,7 @@
 
       <figure class="article-hero-figure">
         <img src="https://newsimg.koreatimes.co.kr/2026/11/30/6bd91a86-ca06-4be3-8814-81c872ea4e79.jpeg" alt="RIIZE and Virtual Idols PLAVE Bridge Two Worlds on Joint Single 'Lowkey'" />
-        <figcaption class="article-hero-caption">RIIZE and PLAVE unite for their collaborative single 'Lowkey.'. (Photo: The Korea Times)</figcaption>
+        <figcaption class="article-hero-caption"><span class="fig-caption-text">RIIZE and PLAVE unite for their collaborative single 'Lowkey.'. (Photo: The Korea Times)</span></figcaption>
       </figure>
 
       <section class="dossier-box" aria-label="K-Context Summary">
@@ -1155,7 +1165,7 @@
         <h2>A Landmark Crossover in K-Pop</h2><p>In a move that underscores how rapidly K-pop is expanding its creative boundaries, SM Entertainment's boy band RIIZE and virtual idol group PLAVE are joining forces for a first-ever collaborative single, "Lowkey." Set to drop alongside its music video at noon on Monday, the track marks RIIZE's very first collaboration since their 2023 debut. For international fans, the pairing represents a fascinating collision of two distinct corners of the modern Korean music industry: a chart-topping, six-member live-action group and a five-member virtual act powered by real vocalists and motion-capture technology.</p><p>While virtual idols have steadily gained traction in Seoul, a high-profile partnership between a major-label powerhouse like RIIZE and VLAST's animated sensation PLAVE signals a new level of mainstream integration. Rather than treating virtual artistry as a separate niche, "Lowkey" places both groups on equal footing, blending their identities into a single, cohesive pop statement.</p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/30/de2963f8-6bc4-4b5b-aa92-4d923d572087.jpg" alt="RIIZE and Virtual Idols PLAVE Bridge Two Worlds on Joint Single 'Lowkey'" class="js-zoomable" data-caption="RIIZE and PLAVE unite for their collaborative single 'Lowkey.'. (Photo: The Korea Times)" loading="lazy" />
-          <figcaption class="article-inline-caption">RIIZE and PLAVE unite for their collaborative single 'Lowkey.'. (Photo: The Korea Times)</figcaption>
+          <figcaption class="article-inline-caption"><span class="fig-caption-text">RIIZE and PLAVE unite for their collaborative single 'Lowkey.'. (Photo: The Korea Times)</span></figcaption>
         </figure>
         <h2>UK Garage Meets Sci-Fi Storytelling</h2><p>Sonically, "Lowkey" leans into UK garage—a British electronic dance genre celebrated for its skipping, syncopated beats. The track pairs crisp UK garage rhythm synths with a heavy bass line and groovy drums, offering a sleek, club-ready backdrop that suits both RIIZE's dynamic performance style and PLAVE's polished vocal harmonies. The lyrics mirror the novelty of the collaboration itself, telling a love story about two individuals from entirely different worlds who come together to build a new realm of their own.</p><p>The accompanying music video brings this narrative to life with a playful sci-fi premise. After their warp device malfunctions, both groups crash-land in an unfamiliar world. Once they locate one another in the strange new landscape, the real-life members of RIIZE and the animated members of PLAVE unite to perform the song's choreography side by side.</p><h2>Redefining the Modern Idol Stage</h2><p>For RIIZE, who have spent the past two years establishing themselves as one of K-pop's leading fifth-generation acts, stepping into an animated universe offers a fresh creative challenge. Meanwhile, PLAVE continues to prove that motion-capture performers can command the same cultural weight and artistic credibility as traditional idols.</p><p>As the lines between physical and digital entertainment continue to blur, "Lowkey" stands out as more than just a seasonal single. It is a blueprint for how K-pop's next era might look—one where technology and human artistry do not compete, but instead share the spotlight on the same stage.</p>
       </div>
