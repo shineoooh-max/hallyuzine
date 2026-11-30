@@ -53,24 +53,30 @@ def get_balanced_category_order(posts: list[dict]) -> list[str]:
 
 
 def generate_editorial_article(client: genai.Client, candidate: dict) -> dict | None:
+    fact_lines = "\n".join([f"- {f}" for f in candidate.get("fact_sheet", [])]) or "- None provided"
     prompt = f"""
-You are a senior editor at HALLYUZINE, a global digital broadsheet covering K-Pop, K-Drama, Korean cinema, fashion, and Seoul lifestyle for international English-speaking readers.
+You are a senior culture critic and editor at HALLYUZINE, a global digital broadsheet covering K-Pop, Korean cinema, and streaming culture for English-speaking Gen-Z and Millennial readers.
 
-First, evaluate if this news topic is genuinely positive, cultural, or exciting to international K-Culture fans (music releases, tours, dramas, films, actors, fashion, Seoul trends).
-If it is domestic Korean broadcasting regulation, politics, crime/police reports, fan-security disputes, or sports news with zero K-Culture appeal, return ONLY:
+EDITORIAL VOICE & STYLE RULES (STRICT):
+- Write in the sharp, authoritative, witty magazine register of Vulture and The New York Times Arts section.
+- NEVER use AI cliches or filler phrases: "delve into", "testament to", "game-changer", "make waves", "tapestry", "landscape", "resonates deeply", "in conclusion", "it remains to be seen", "a force to be reckoned with".
+- Ground every chapter in concrete numbers, chart positions, box-office figures, release dates, and real international fandom reactions (Reddit/X/global streaming buzz).
+- Highlight 1 to 2 of the sharpest, most quotable sentences in the body by wrapping them in <mark class="hl-reveal">...</mark> tags.
+
+First, evaluate if this topic has genuine appeal to global 10-30 K-Pop or K-Drama/Film fans. If it is domestic Korean politics, crime, local variety banter, or off-topic, return ONLY:
 {{"skip": true}}
 
-Otherwise, transform it into an original, authoritative, magazine-grade English feature article and return ONLY a valid JSON object with these exact keys:
+Otherwise, return ONLY a valid JSON object with these exact keys:
 {{
   "skip": false,
-  "category": "Choose strictly one of: music, ott, style, culture",
+  "category": "Choose strictly one of: kpop, ott (idol fashion/pictorials -> kpop; global actors/dramas/films -> ott)",
   "title": "Punchy, sophisticated broadsheet headline in English (max 85 chars)",
   "subtitle": "Compelling 1-sentence editorial deck summarizing why this matters globally (max 150 chars)",
   "buzz_score": 92,
   "dossier_facts": [
-    "Fact 1: Key release date, platform, or official title",
-    "Fact 2: Artists, cast, directors, or luxury brands involved",
-    "Fact 3: Notable milestone, chart record, or cultural significance"
+    "K-Context 1: Essential background for international readers (artist/show pedigree, release date, or platform)",
+    "K-Context 2: Concrete milestone, chart number, or industry significance",
+    "K-Context 3: Why global 10-30 fans are talking about this right now"
   ],
   "photo_caption": "Concise 1-line English scene description in Western broadsheet style (max 95 chars). Do NOT include dates, nationality/occupation prefixes like 'South Korean actress/singer', or photo credits. Example: 'Jeon Do-yeon on the Blue Dragon Film Awards red carpet.'",
   "poll": {{
@@ -78,13 +84,16 @@ Otherwise, transform it into an original, authoritative, magazine-grade English 
     "option_a": "Short Option A choice (max 34 chars)",
     "option_b": "Short Option B choice (max 34 chars)"
   }},
-  "body_html": "Well-structured English editorial body (350-500 words) formatted strictly with <h2> chapter subheadings and <p> paragraphs. Break into 3 engaging, bite-sized chapters for effortless mobile reading. Do NOT include <h1>, <html>, or markdown."
+  "body_html": "Well-structured English editorial body (350-500 words) formatted strictly with <h2> chapter subheadings and <p> paragraphs, with 1-2 key sentences wrapped in <mark class=\"hl-reveal\">...</mark>. Break into 3 engaging, bite-sized chapters. Do NOT include <h1>, <html>, or markdown."
 }}
 
 Note on buzz_score: Rate global K-culture buzz potential as an integer between 82 and 99.
 
 [SUGGESTED CATEGORY]
-{candidate['category']}
+{config.normalize_category(candidate.get('category', 'kpop'))}
+
+[SCOUT FACT SHEET]
+{fact_lines}
 
 [SOURCE TITLE]
 {candidate['raw_title']}
@@ -111,8 +120,7 @@ Note on buzz_score: Rate global K-culture buzz potential as an integer between 8
                 print(f"[Gemini] 해외 독자 무관 기사 스킵: {candidate['raw_title']}", flush=True)
                 return None
 
-            if data.get("category") not in config.CATEGORIES:
-                data["category"] = candidate["category"]
+            data["category"] = config.normalize_category(data.get("category") or candidate.get("category", "kpop"))
 
             score = int(data.get("buzz_score", 88))
             data["buzz_score"] = max(80, min(99, score))
@@ -120,7 +128,7 @@ Note on buzz_score: Rate global K-culture buzz potential as an integer between 8
             return data
         except Exception as e:
             print(f"[Gemini] 모델 지연/전환 ({model_name}) - {candidate['raw_title']}: {e}", flush=True)
-            time.sleep(10)
+            time.sleep(5)
 
     return None
 
@@ -201,12 +209,11 @@ def render_header(
     json_ld: str = ""
 ) -> str:
     tpl = load_template("base_header.html")
+    norm_nav = "home" if active_nav == "home" else (config.normalize_category(active_nav) if active_nav else "")
     nav_flags = {
-        "<!--{{NAV_HOME_ACTIVE}}-->": "active" if active_nav == "home" else "",
-        "<!--{{NAV_MUSIC_ACTIVE}}-->": "active" if active_nav == "music" else "",
-        "<!--{{NAV_OTT_ACTIVE}}-->": "active" if active_nav == "ott" else "",
-        "<!--{{NAV_STYLE_ACTIVE}}-->": "active" if active_nav == "style" else "",
-        "<!--{{NAV_CULTURE_ACTIVE}}-->": "active" if active_nav == "culture" else "",
+        "<!--{{NAV_HOME_ACTIVE}}-->": "active" if norm_nav == "home" else "",
+        "<!--{{NAV_KPOP_ACTIVE}}-->": "active" if norm_nav == "kpop" else "",
+        "<!--{{NAV_OTT_ACTIVE}}-->": "active" if norm_nav == "ott" else "",
     }
     replacements = {
         "<!--{{PAGE_TITLE}}-->": page_title,
@@ -299,7 +306,7 @@ def render_photo_gallery(gallery_images: list[str], caption: str, alt_title: str
 
 
 DEFAULT_POLLS_BY_CATEGORY = {
-    "music": {
+    "kpop": {
         "question": "How hard does this K-Pop drop hit your playlist?",
         "option_a": "Instant On-Repeat Anthem",
         "option_b": "Growing On Me Slowly",
@@ -308,16 +315,6 @@ DEFAULT_POLLS_BY_CATEGORY = {
         "question": "Is this Korean screen release joining your weekend watchlist?",
         "option_a": "Day-One Binge Watch",
         "option_b": "Waiting For Reviews",
-    },
-    "style": {
-        "question": "What's your verdict on this Seoul style moment?",
-        "option_a": "Iconic Runway Energy",
-        "option_b": "Too Bold For Me",
-    },
-    "culture": {
-        "question": "Would you put this Seoul trend on your bucket list?",
-        "option_a": "Must-Experience Now",
-        "option_b": "Admiring From Afar",
     },
 }
 
@@ -330,7 +327,104 @@ def get_post_poll(post: dict) -> dict:
             "option_a": str(poll["option_a"]).strip(),
             "option_b": str(poll["option_b"]).strip(),
         }
-    return DEFAULT_POLLS_BY_CATEGORY.get(post.get("category", "culture"), DEFAULT_POLLS_BY_CATEGORY["culture"])
+    norm_cat = config.normalize_category(post.get("category", "kpop"))
+    return DEFAULT_POLLS_BY_CATEGORY.get(norm_cat, DEFAULT_POLLS_BY_CATEGORY["kpop"])
+
+
+STATIC_PAGES = [
+    {
+        "slug": "about.html",
+        "kicker": "MASTHEAD & MISSION",
+        "title": "About HALLYUZINE",
+        "description": "HALLYUZINE is an independent English-language digital broadsheet covering K-Pop, Korean cinema, and global streaming culture.",
+        "body": """
+        <p><strong>HALLYUZINE</strong> is an independent English-language digital broadsheet dedicated to K-Pop, Korean cinema, and global streaming culture. Built for international readers across the United States, the United Kingdom, and global fandom communities, we translate fast-moving Seoul cultural moments into sharp, contextual reporting.</p>
+        <h2>What We Cover</h2>
+        <ul>
+          <li><strong>K-POP:</strong> Album comebacks, Billboard and Spotify chart trajectories, stadium world tours, and idol fashion campaigns.</li>
+          <li><strong>OTT &amp; FILM:</strong> Netflix, Disney+, and global streaming hits, Korean box-office milestones, festival premieres, and breakout actors.</li>
+        </ul>
+        <h2>Our Broadsheet Format</h2>
+        <p>Every dispatch pairs concise <strong>K-Context</strong> background briefings with data-grounded criticism and live global fandom polls, designed for effortless mobile and desktop reading.</p>
+        """
+    },
+    {
+        "slug": "editorial-policy.html",
+        "kicker": "STANDARDS & ETHICS",
+        "title": "Editorial Policy",
+        "description": "How HALLYUZINE sources, verifies, edits, and updates K-Pop and Korean cinema coverage.",
+        "body": """
+        <p>HALLYUZINE is committed to accurate, fair, and culturally informed journalism for global K-Culture readers.</p>
+        <h2>Sourcing &amp; Verification</h2>
+        <p>Our coverage synthesizes primary press announcements, official chart data, global fandom discussions, and established Korean news desks. We credit original photo agencies and newsrooms clearly beneath every image.</p>
+        <h2>Corrections &amp; Updates</h2>
+        <p>When factual errors or breaking updates occur—such as revised release dates, chart adjustments, or official agency statements—we update articles promptly. Readers may report corrections through our <a href="contact.html" style="text-decoration: underline;">Contact</a> page.</p>
+        <h2>Editorial Independence</h2>
+        <p>Editorial selection is driven strictly by cultural relevance to international readers. Advertising or affiliate placements never influence our ratings, buzz scores, or editorial commentary.</p>
+        """
+    },
+    {
+        "slug": "privacy.html",
+        "kicker": "LEGAL & DATA",
+        "title": "Privacy Policy",
+        "description": "Privacy Policy for HALLYUZINE regarding cookies, analytics, advertising, and anonymous fandom voting.",
+        "body": """
+        <p>Your privacy matters to us. This policy explains what minimal data HALLYUZINE processes when you visit <strong>hallyuzine.com</strong>.</p>
+        <h2>Anonymous Fandom Voting</h2>
+        <p>To prevent duplicate ballot stuffing in our live polls, we store a random anonymous token in your browser's <code>localStorage</code> and combine it with a one-way cryptographic hash (SHA-256) of your connection IP address on Cloudflare Workers KV. Voting records expire automatically after 24 hours and are never used to identify individuals.</p>
+        <h2>Cookies &amp; Third-Party Services</h2>
+        <p>We may use standard web analytics and third-party advertising networks (such as Google AdSense) that use cookies to measure traffic and serve relevant ads. You may disable cookies at any time through your browser settings.</p>
+        <h2>Contact Regarding Privacy</h2>
+        <p>For data inquiries or removal requests, please reach out via our <a href="contact.html" style="text-decoration: underline;">Contact</a> page.</p>
+        """
+    },
+    {
+        "slug": "contact.html",
+        "kicker": "NEWSROOM DESK",
+        "title": "Contact HALLYUZINE",
+        "description": "Get in touch with the HALLYUZINE Seoul Desk for press releases, corrections, partnerships, or inquiries.",
+        "body": """
+        <p>We welcome press releases, screening invitations, factual corrections, and partnership inquiries from labels, studios, PR agencies, and readers worldwide.</p>
+        <h2>Editorial &amp; Press Desk</h2>
+        <ul>
+          <li><strong>General &amp; Press Inquiries:</strong> <code>desk@hallyuzine.com</code></li>
+          <li><strong>Corrections &amp; Rights:</strong> <code>editorial@hallyuzine.com</code></li>
+          <li><strong>Website:</strong> <a href="https://hallyuzine.com" style="text-decoration: underline;">https://hallyuzine.com</a></li>
+        </ul>
+        <p>Please include relevant links, official credits, and embargo times when submitting press materials.</p>
+        """
+    },
+]
+
+
+def build_static_pages(issue_date_str: str, current_year: str, og_image: str) -> list[str]:
+    slugs = []
+    for sp in STATIC_PAGES:
+        canonical = f"{config.SITE_URL}/{sp['slug']}"
+        header_html = render_header(
+            page_title=f"{sp['title']} — {config.SITE_NAME}",
+            meta_desc=sp["description"],
+            canonical_url=canonical,
+            og_type="website",
+            og_image=og_image,
+            active_nav="",
+            issue_date=issue_date_str,
+        )
+        footer_html = render_footer(current_year)
+        page_html = f"""{header_html}
+<main class="container">
+  <article class="static-page">
+    <div class="static-page-kicker">{sp['kicker']}</div>
+    <h1>{sp['title']}</h1>
+    {sp['body']}
+  </article>
+</main>
+{footer_html}
+"""
+        with open(os.path.join(config.OUTPUT_DIR, sp["slug"]), "w", encoding="utf-8") as f:
+            f.write(page_html)
+        slugs.append(sp["slug"])
+    return slugs
 
 
 def render_clash_widget(debate: dict, variant: str = "main") -> str:
@@ -439,6 +533,13 @@ def build_site() -> None:
         http_options=types.HttpOptions(timeout=30000),
     )
     posts = load_json(config.POSTS_META_PATH, [])
+    # 기존 레거시 카테고리(music/style/culture)를 2대 핵심 카테고리(kpop/ott)로 정규화
+    for p in posts:
+        norm_cat = config.normalize_category(p.get("category", "kpop"))
+        p["category"] = norm_cat
+        p["category_label"] = config.CATEGORIES[norm_cat]["label"]
+        p["category_slug"] = config.CATEGORIES[norm_cat]["slug"]
+
     existing_urls = {p["source_url"] for p in posts}
     existing_titles = [p.get("raw_title", p["title"]) for p in posts]
 
@@ -449,28 +550,35 @@ def build_site() -> None:
     preferred_cats = get_balanced_category_order(posts)
     print(f"[Builder] 카테고리 우선순위 (적은 순): {preferred_cats}", flush=True)
 
-    candidates = parser.fetch_rss_candidates(existing_urls, existing_titles, preferred_cats)
-    print(f"[Builder] 수집된 유효 후보 기사 수: {len(candidates)}건", flush=True)
+    # curated_queue.json에서 최고 점수 미발행 원석만 소비 (처리된 항목은 큐에서 제거)
+    queue = load_json(config.CURATED_QUEUE_PATH, [])
+    queue.sort(key=lambda x: (int(x.get("score", 0)), x.get("collected_at", "")), reverse=True)
+    print(f"[Builder] curated_queue 대기 원석 수: {len(queue)}건", flush=True)
 
     created_count = 0
-    for cand in candidates:
+    remaining_queue = []
+    for cand in queue:
         if created_count >= config.ITEMS_PER_RUN:
-            break
+            remaining_queue.append(cand)
+            continue
 
-        print(f"[Builder] 영문 기사 변환 시도: {cand['raw_title']}", flush=True)
+        if cand.get("source_url") in existing_urls or parser.is_duplicate_topic(cand.get("raw_title", ""), existing_titles):
+            continue
+
+        print(f"[Builder] 영문 기사 변환 시도 ({cand.get('score', 0)}점): {cand['raw_title']}", flush=True)
         ai_data = generate_editorial_article(client, cand)
         if not ai_data:
             time.sleep(2)
             continue
 
-        cat_key = ai_data["category"]
+        cat_key = config.normalize_category(ai_data["category"])
         cat_info = config.CATEGORIES[cat_key]
         date_prefix = now_kst.strftime("%Y%m%d")
         slug = f"{date_prefix}-{slugify(ai_data['title'])}.html"
 
         clean_src = parser.clean_source_name(cand.get("source_name", ""))
         photo_caption_full = format_photo_caption(ai_data.get("photo_caption", ""), clean_src)
-        image_urls = cand.get("image_urls") or [cand["image_url"]]
+        image_urls = cand.get("image_urls") or [cand.get("image_url") or config.DEFAULT_CATEGORY_IMAGES[cat_key]]
 
         post_record = {
             "slug": slug,
@@ -496,9 +604,11 @@ def build_site() -> None:
 
         posts.insert(0, post_record)
         existing_urls.add(cand["source_url"])
+        existing_titles.insert(0, cand["raw_title"])
         created_count += 1
-        time.sleep(2)
+        time.sleep(1)
 
+    save_json(config.CURATED_QUEUE_PATH, remaining_queue)
     posts = posts[:120]
     save_json(config.POSTS_META_PATH, posts)
 
@@ -768,8 +878,13 @@ def build_site() -> None:
     with open(os.path.join(config.OUTPUT_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_html)
 
-    # 4. SEO용 sitemap.xml 및 robots.txt 자동 생성
-    urls = [f"{config.SITE_URL}/"] + [f"{config.SITE_URL}/{c['slug']}" for c in config.CATEGORIES.values()]
+    # 4. 구글 서치콘솔·디스커버 필수 정적 페이지 4종 생성
+    static_slugs = build_static_pages(issue_date_str, current_year, p1["image_url"])
+
+    # 5. SEO용 sitemap.xml 및 robots.txt 자동 생성
+    urls = [f"{config.SITE_URL}/"]
+    urls += [f"{config.SITE_URL}/{c['slug']}" for c in config.CATEGORIES.values()]
+    urls += [f"{config.SITE_URL}/{s}" for s in static_slugs]
     urls += [f"{config.SITE_URL}/{p['slug']}" for p in posts]
 
     sitemap_entries = "\n".join([

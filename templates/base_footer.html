@@ -6,10 +6,12 @@
       </p>
       <div class="footer-links">
         <a href="index.html">All</a>
-        <a href="music.html">Music</a>
+        <a href="kpop.html">K-Pop</a>
         <a href="ott.html">OTT &amp; Film</a>
-        <a href="style.html">Style</a>
-        <a href="culture.html">Culture</a>
+        <a href="about.html">About</a>
+        <a href="editorial-policy.html">Editorial Policy</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="contact.html">Contact</a>
       </div>
       <div class="footer-copy">
         &copy; <!--{{CURRENT_YEAR}}--> HALLYUZINE. Curated and published in English for global readers.
@@ -35,6 +37,24 @@
 
       const clientId = getClientId();
       const isBoostParam = new URLSearchParams(window.location.search).get('boost') === '1';
+
+      // 스크롤 형광펜 애니메이션 (IntersectionObserver)
+      const hlMarks = document.querySelectorAll('mark.hl-reveal');
+      if (hlMarks.length) {
+        if ('IntersectionObserver' in window) {
+          const obs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.25 });
+          hlMarks.forEach(m => obs.observe(m));
+        } else {
+          hlMarks.forEach(m => m.classList.add('is-visible'));
+        }
+      }
 
       function renderWidget(el, data) {
         const pctA = Number(data.pct_a ?? 50);

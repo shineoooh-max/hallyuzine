@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HALLYUZINE — The Global Broadsheet for K-Culture, Music & Screen Trends</title>
-  <meta name="description" content="The Global Broadsheet for K-Culture, Music & Screen Trends" />
+  <title>HALLYUZINE — The Global Broadsheet for K-Pop, Korean Cinema & Streaming Culture</title>
+  <meta name="description" content="The Global Broadsheet for K-Pop, Korean Cinema & Streaming Culture" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://hallyuzine.com/" />
 
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="HALLYUZINE" />
-  <meta property="og:title" content="HALLYUZINE — The Global Broadsheet for K-Culture, Music & Screen Trends" />
-  <meta property="og:description" content="The Global Broadsheet for K-Culture, Music & Screen Trends" />
+  <meta property="og:title" content="HALLYUZINE — The Global Broadsheet for K-Pop, Korean Cinema & Streaming Culture" />
+  <meta property="og:description" content="The Global Broadsheet for K-Pop, Korean Cinema & Streaming Culture" />
   <meta property="og:image" content="https://newsimg.koreatimes.co.kr/2026/11/30/c400dfd9-6a67-488d-9cee-6e03edbe6410.jpeg" />
   <meta property="og:url" content="https://hallyuzine.com/" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HALLYUZINE — The Global Broadsheet for K-Pop, Korean Cinema & Streaming Culture" />
+  <meta name="twitter:description" content="The Global Broadsheet for K-Pop, Korean Cinema & Streaming Culture" />
+  <meta name="twitter:image" content="https://newsimg.koreatimes.co.kr/2026/11/30/c400dfd9-6a67-488d-9cee-6e03edbe6410.jpeg" />
 
   <!-- Google Fonts: Broadsheet Serif & Clean Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -185,6 +189,64 @@
     .buzz-score {
       color: var(--accent-red);
       font-weight: 800;
+    }
+
+    /* 스크롤 형광펜 애니메이션 (좌 -> 우) */
+    mark.hl-reveal {
+      background-color: transparent;
+      background-image: linear-gradient(120deg, rgba(200, 16, 46, 0.18) 0%, rgba(255, 226, 122, 0.72) 100%);
+      background-repeat: no-repeat;
+      background-position: 0 85%;
+      background-size: 0% 42%;
+      color: inherit;
+      padding: 0 0.14em;
+      transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    mark.hl-reveal.is-visible {
+      background-size: 100% 42%;
+    }
+
+    /* 필수 정적 페이지 브로드시트 레이아웃 */
+    .static-page {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 3.5rem;
+    }
+
+    .static-page-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 0.45rem;
+    }
+
+    .static-page h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 0 0 1.25rem 0;
+      padding-bottom: 1rem;
+      border-bottom: var(--border-thick);
+    }
+
+    .static-page h2 {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin: 2rem 0 0.75rem 0;
+      padding-top: 1rem;
+      border-top: var(--border-thin);
+    }
+
+    .static-page p,
+    .static-page li {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--ink-black);
     }
 
     /* 24H HALLYU CLASH & 주간 대표 다크 블랙박스 투표 위젯 */
@@ -675,10 +737,8 @@
   <nav class="sticky-nav" aria-label="Magazine Sections">
     <div class="category-nav">
       <a href="index.html" class="active">ALL</a>
-      <a href="music.html" class="">MUSIC</a>
+      <a href="kpop.html" class="">K-POP</a>
       <a href="ott.html" class="">OTT &amp; FILM</a>
-      <a href="style.html" class="">STYLE</a>
-      <a href="culture.html" class="">CULTURE</a>
     </div>
   </nav>
 
@@ -1079,7 +1139,7 @@
     <article class="lead-story">
       <div class="lead-meta-row">
         <span class="rank-pill">#01 TOP BUZZ</span>
-        <span class="cat-tag">STYLE • SCORE 88</span>
+        <span class="cat-tag">K-POP • SCORE 88</span>
         <span class="lead-date">NOV 30, 2026</span>
       </div>
       <a href="20261130-go-youn-jungs-quiet-luxury-the-13600-secret-behind-her-airport-lo.html" class="lead-link">
@@ -1117,7 +1177,7 @@
           <div class="sub-rank-body">
             <div class="sub-rank-head">
               <span class="rank-num">03</span>
-              <span class="cat-tag">STYLE • BUZZ 88</span>
+              <span class="cat-tag">K-POP • BUZZ 88</span>
             </div>
             <h2 class="sub-rank-title">K-Beauty Giant APR Pivots From Viral Home Devices to Professional Dermatology</h2>
             <p class="sub-rank-deck">After hitting a 2 trillion won milestone with its home-beauty tech, the Seoul powerhouse is now targeting the global clinical aesthetics market.</p>
@@ -1132,7 +1192,7 @@
           <div class="sub-rank-body">
             <div class="sub-rank-head">
               <span class="rank-num">04</span>
-              <span class="cat-tag">MUSIC • BUZZ 94</span>
+              <span class="cat-tag">K-POP • BUZZ 94</span>
             </div>
             <h2 class="sub-rank-title">RIIZE and Virtual Idols PLAVE Bridge Two Worlds on Joint Single 'Lowkey'</h2>
             <p class="sub-rank-deck">SM Entertainment's six-member boy band teams up with motion-capture stars PLAVE for a UK garage dance track.</p>
@@ -1187,17 +1247,17 @@
         <div class="debate-dark-card-wrap">
           <button type="button" class="debate-dark-card js-vote-btn" data-choice="B">
             <div class="debate-dark-thumb">
-              <img src="https://newsimg.koreatimes.co.kr/2026/11/26/91fade86-14bc-47f7-b0e7-32d31b172387.jpeg" alt="Aespa's Karina Unveils Sleek Bob in High-Fashion Transformation" loading="lazy" />
+              <img src="https://img.hankyung.com/photo/202611/ZN.46544168.1.jpg" alt="Sol Kyung-gu and Jeon Do-yeon Sweep Top Acting Honors at Blue Dragon Film Awards" loading="lazy" />
               <span class="debate-dark-badge">PICK B</span>
             </div>
             <div class="debate-dark-info">
-              <div class="debate-dark-title">Aespa's Karina Unveils Sleek Bob in High-Fashion Transformation</div>
-              <div class="debate-dark-sub">The K-pop powerhouse trades her signature long locks for a razor-sharp, chin-length cut that has fans and fashion insiders buzzing.</div>
+              <div class="debate-dark-title">Sol Kyung-gu and Jeon Do-yeon Sweep Top Acting Honors at Blue Dragon Film Awards</div>
+              <div class="debate-dark-sub">Two titans of Korean cinema triumph for 'Possible Love,' reaffirming their enduring global stature at South Korea's premier film ceremony.</div>
               <div class="debate-dark-bar-track"><div class="debate-dark-bar-fill js-bar-b" style="width: 50%"></div></div>
               <div class="debate-dark-pct js-pct-b">50%</div>
             </div>
           </button>
-          <a href="20261126-aespas-karina-unveils-sleek-bob-in-high-fashion-transformation.html" class="debate-read-link">Read Story &rarr;</a>
+          <a href="20261126-sol-kyung-gu-and-jeon-do-yeon-sweep-top-acting-honors-at-blue-dra.html" class="debate-read-link">Read Story &rarr;</a>
         </div>
       </div>
       <div class="debate-dark-foot">
@@ -1224,7 +1284,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">CULTURE</span>
+              <span class="cat-tag">OTT & FILM</span>
               <span class="buzz-score">• BUZZ 87</span>
               <span>• NOV 29, 2026</span>
             </div>
@@ -1240,7 +1300,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">MUSIC</span>
+              <span class="cat-tag">K-POP</span>
               <span class="buzz-score">• BUZZ 91</span>
               <span>• NOV 29, 2026</span>
             </div>
@@ -1256,7 +1316,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">CULTURE</span>
+              <span class="cat-tag">OTT & FILM</span>
               <span class="buzz-score">• BUZZ 85</span>
               <span>• NOV 29, 2026</span>
             </div>
@@ -1272,7 +1332,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">CULTURE</span>
+              <span class="cat-tag">OTT & FILM</span>
               <span class="buzz-score">• BUZZ 88</span>
               <span>• NOV 29, 2026</span>
             </div>
@@ -1288,7 +1348,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">CULTURE</span>
+              <span class="cat-tag">OTT & FILM</span>
               <span class="buzz-score">• BUZZ 86</span>
               <span>• NOV 29, 2026</span>
             </div>
@@ -1306,7 +1366,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">STYLE</span>
+              <span class="cat-tag">K-POP</span>
               <span class="buzz-score">• BUZZ 85</span>
               <span>• NOV 29, 2026</span>
             </div>
@@ -1338,7 +1398,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">MUSIC</span>
+              <span class="cat-tag">K-POP</span>
               <span class="buzz-score">• BUZZ 84</span>
               <span>• NOV 29, 2026</span>
             </div>
@@ -1354,7 +1414,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">CULTURE</span>
+              <span class="cat-tag">OTT & FILM</span>
               <span class="buzz-score">• BUZZ 85</span>
               <span>• NOV 28, 2026</span>
             </div>
@@ -1386,7 +1446,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">MUSIC</span>
+              <span class="cat-tag">K-POP</span>
               <span class="buzz-score">• BUZZ 91</span>
               <span>• NOV 28, 2026</span>
             </div>
@@ -1402,7 +1462,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">CULTURE</span>
+              <span class="cat-tag">OTT & FILM</span>
               <span class="buzz-score">• BUZZ 84</span>
               <span>• NOV 28, 2026</span>
             </div>
@@ -1418,7 +1478,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">MUSIC</span>
+              <span class="cat-tag">K-POP</span>
               <span class="buzz-score">• BUZZ 85</span>
               <span>• NOV 28, 2026</span>
             </div>
@@ -1450,7 +1510,7 @@
           </div>
           <div class="rank-row-content">
             <div class="rank-row-meta">
-              <span class="cat-tag">STYLE</span>
+              <span class="cat-tag">K-POP</span>
               <span class="buzz-score">• BUZZ 86</span>
               <span>• NOV 28, 2026</span>
             </div>
@@ -1489,10 +1549,12 @@
       </p>
       <div class="footer-links">
         <a href="index.html">All</a>
-        <a href="music.html">Music</a>
+        <a href="kpop.html">K-Pop</a>
         <a href="ott.html">OTT &amp; Film</a>
-        <a href="style.html">Style</a>
-        <a href="culture.html">Culture</a>
+        <a href="about.html">About</a>
+        <a href="editorial-policy.html">Editorial Policy</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="contact.html">Contact</a>
       </div>
       <div class="footer-copy">
         &copy; 2026 HALLYUZINE. Curated and published in English for global readers.
@@ -1518,6 +1580,24 @@
 
       const clientId = getClientId();
       const isBoostParam = new URLSearchParams(window.location.search).get('boost') === '1';
+
+      // 스크롤 형광펜 애니메이션 (IntersectionObserver)
+      const hlMarks = document.querySelectorAll('mark.hl-reveal');
+      if (hlMarks.length) {
+        if ('IntersectionObserver' in window) {
+          const obs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.25 });
+          hlMarks.forEach(m => obs.observe(m));
+        } else {
+          hlMarks.forEach(m => m.classList.add('is-visible'));
+        }
+      }
 
       function renderWidget(el, data) {
         const pctA = Number(data.pct_a ?? 50);
