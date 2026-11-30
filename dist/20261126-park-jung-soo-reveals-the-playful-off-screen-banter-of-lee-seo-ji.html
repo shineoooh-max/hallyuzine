@@ -204,20 +204,30 @@
       font-weight: 800;
     }
 
-    /* 스크롤 형광펜 애니메이션 (좌 -> 우) */
-    mark.hl-reveal {
-      background-color: transparent;
-      background-image: linear-gradient(120deg, rgba(200, 16, 46, 0.18) 0%, rgba(255, 226, 122, 0.72) 100%);
-      background-repeat: no-repeat;
-      background-position: 0 85%;
-      background-size: 0% 42%;
-      color: inherit;
-      padding: 0 0.14em;
-      transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 줄별 순차 형광펜 애니메이션 (Line-by-Line Sequential Sweep) */
+    .article-body {
+      position: relative;
     }
 
-    mark.hl-reveal.is-visible {
-      background-size: 100% 42%;
+    mark.hl-reveal {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    .hl-line-layer {
+      position: absolute;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(200, 16, 46, 0.16) 0%, rgba(255, 224, 102, 0.72) 100%);
+      mix-blend-mode: multiply;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .hl-line-layer.is-swept {
+      transform: scaleX(1);
     }
 
     /* 필수 정적 페이지 브로드시트 레이아웃 */
@@ -828,26 +838,54 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 60px;
-    background: rgba(0, 0, 0, 0.85);
-    color: #ffffff;
-    font-size: 13px;
-    line-height: 1.35;
     display: flex;
     align-items: center;
-    padding: 0 16px;
     margin: 0;
     border-top: none;
     letter-spacing: 0.01em;
     pointer-events: none;
   }
 
-  .fig-caption-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    width: 100%;
+  @media (min-width: 769px) {
+    .article-hero-caption,
+    .article-inline-caption,
+    .gallery-item figcaption {
+      height: 50px;
+      background: rgba(0, 0, 0, 0.80);
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.35;
+      padding: 0 16px;
+    }
+
+    .fig-caption-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .article-hero-caption,
+    .article-inline-caption,
+    .gallery-item figcaption {
+      height: 28px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #d4d4d8;
+      font-size: 10.5px;
+      line-height: 1.2;
+      padding: 0 10px;
+    }
+
+    .fig-caption-text {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
   }
 
   .dossier-box {
@@ -1162,7 +1200,7 @@
       </section>
 
       <div class="article-body">
-        <h3>A Candid Glimpse Behind the Curtain</h3><p>In the polished world of Korean entertainment, fans are endlessly fascinated by the authentic dynamics that unfold once the cameras stop rolling. Veteran actress Park Jung-soo recently offered international K-drama enthusiasts a delightful peek behind the curtain, sharing a lighthearted memory involving two of the industry’s most beloved stars: Lee Seo-jin and Han Ji-min. Appearing on the show 'Geu-sa-chin,' Park fondly recalled just how much the pair used to bicker, painting a vivid picture of a sibling-like bond that has charmed audiences for years.</p><p>Rather than signaling any real tension, Park’s remarks underscored the rare comfort level shared by Lee and Han. Known for his famously deadpan humor and tsundere persona, Lee Seo-jin has long been a favorite subject of affectionate teasing from his co-stars. Han Ji-min, celebrated for her bright, disarming warmth, has consistently been one of the few people capable of matching his wit beat for beat, turning their off-screen interactions into a source of amusement for everyone on set.</p><h3>The Legacy of K-Drama’s Favorite Duo</h3><p>For global fans, the mention of Lee Seo-jin and Han Ji-min immediately evokes memories of their iconic collaboration in the 2007 historical drama 'Yi San.' Their on-screen chemistry helped cement the series as a classic of the sageuk genre, earning both actors widespread acclaim. Yet, it is arguably their enduring off-screen friendship that has kept fans invested over the past decade and a half.</p><p>Over the years, the duo has reunited on various variety programs, most notably within producer Na Young-seok’s hit reality universe, where their natural banter effortlessly steals the spotlight. Whether they are trading playful jabs over mundane tasks or teasing each other about their respective habits, their dynamic feels refreshingly unscripted in an industry often bound by strict public personas.</p><h3>Why Authentic Camaraderie Resonates Globally</h3><p>Park Jung-soo’s nostalgic anecdote arrives at a time when international audiences are increasingly drawn to the human side of Hallyu. Beyond the high-budget productions and glamorous red-carpet appearances, it is these genuine, relatable moments of camaraderie that foster a deeper connection between Korean stars and their global fanbase.</p><p>By reminiscing about Lee Seo-jin and Han Ji-min’s spirited exchanges, Park not only reminded viewers of the warmth that permeates Korean acting circles, but also reaffirmed why this particular duo remains a timeless favorite. In an ever-evolving entertainment landscape, a friendship built on laughter and playful bickering continues to be one of K-culture’s most endearing exports.</p>
+        <h3>A Candid Glimpse Behind the Curtain</h3><p><mark class="hl-reveal">In the polished world of Korean entertainment, fans are endlessly fascinated by the authentic dynamics that unfold once the cameras stop rolling.</mark> Veteran actress Park Jung-soo recently offered international K-drama enthusiasts a delightful peek behind the curtain, sharing a lighthearted memory involving two of the industry’s most beloved stars: Lee Seo-jin and Han Ji-min. Appearing on the show 'Geu-sa-chin,' Park fondly recalled just how much the pair used to bicker, painting a vivid picture of a sibling-like bond that has charmed audiences for years.</p><p><mark class="hl-reveal">Rather than signaling any real tension, Park’s remarks underscored the rare comfort level shared by Lee and Han.</mark> Known for his famously deadpan humor and tsundere persona, Lee Seo-jin has long been a favorite subject of affectionate teasing from his co-stars. Han Ji-min, celebrated for her bright, disarming warmth, has consistently been one of the few people capable of matching his wit beat for beat, turning their off-screen interactions into a source of amusement for everyone on set.</p><h3>The Legacy of K-Drama’s Favorite Duo</h3><p>For global fans, the mention of Lee Seo-jin and Han Ji-min immediately evokes memories of their iconic collaboration in the 2007 historical drama 'Yi San.' Their on-screen chemistry helped cement the series as a classic of the sageuk genre, earning both actors widespread acclaim. Yet, it is arguably their enduring off-screen friendship that has kept fans invested over the past decade and a half.</p><p>Over the years, the duo has reunited on various variety programs, most notably within producer Na Young-seok’s hit reality universe, where their natural banter effortlessly steals the spotlight. Whether they are trading playful jabs over mundane tasks or teasing each other about their respective habits, their dynamic feels refreshingly unscripted in an industry often bound by strict public personas.</p><h3>Why Authentic Camaraderie Resonates Globally</h3><p>Park Jung-soo’s nostalgic anecdote arrives at a time when international audiences are increasingly drawn to the human side of Hallyu. Beyond the high-budget productions and glamorous red-carpet appearances, it is these genuine, relatable moments of camaraderie that foster a deeper connection between Korean stars and their global fanbase.</p><p>By reminiscing about Lee Seo-jin and Han Ji-min’s spirited exchanges, Park not only reminded viewers of the warmth that permeates Korean acting circles, but also reaffirmed why this particular duo remains a timeless favorite. In an ever-evolving entertainment landscape, a friendship built on laughter and playful bickering continues to be one of K-culture’s most endearing exports.</p>
       </div>
 
       
@@ -1407,22 +1445,79 @@
       const clientId = getClientId();
       const isBoostParam = new URLSearchParams(window.location.search).get('boost') === '1';
 
-      // 스크롤 형광펜 애니메이션 (IntersectionObserver)
-      const hlMarks = document.querySelectorAll('mark.hl-reveal');
-      if (hlMarks.length) {
+      // 줄별 순차 형광펜 애니메이션 (getClientRects + 화면 중앙 트리거 + 리사이즈 재계산)
+      const articleBody = document.querySelector('.article-body');
+      const hlMarks = Array.from(document.querySelectorAll('.article-body mark.hl-reveal'));
+      if (articleBody && hlMarks.length) {
+        const markLayers = new Map();
+
+        function buildLineLayers(mark) {
+          const prev = markLayers.get(mark) || [];
+          prev.forEach(node => node.remove());
+
+          const bodyRect = articleBody.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(mark);
+          const rawRects = Array.from(range.getClientRects()).filter(r => r.width > 1 && r.height > 1);
+
+          // 같은 줄(세로 좌표 유사) 사각형 병합
+          const lines = [];
+          rawRects.forEach(r => {
+            const last = lines[lines.length - 1];
+            if (last && Math.abs(last.top - r.top) < 6) {
+              last.right = Math.max(last.right, r.right);
+              last.left = Math.min(last.left, r.left);
+              last.bottom = Math.max(last.bottom, r.bottom);
+            } else {
+              lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+            }
+          });
+
+          const alreadySwept = mark.dataset.hlSwept === '1';
+          const created = lines.map((ln, idx) => {
+            const layer = document.createElement('span');
+            layer.className = 'hl-line-layer' + (alreadySwept ? ' is-swept' : '');
+            const lineH = Math.max(6, (ln.bottom - ln.top) * 0.52);
+            layer.style.left = (ln.left - bodyRect.left - 2) + 'px';
+            layer.style.top = (ln.bottom - bodyRect.top - lineH + 1) + 'px';
+            layer.style.width = (ln.right - ln.left + 4) + 'px';
+            layer.style.height = lineH + 'px';
+            layer.style.transitionDelay = alreadySwept ? '0s' : (idx * 0.45) + 's';
+            articleBody.appendChild(layer);
+            return layer;
+          });
+          markLayers.set(mark, created);
+        }
+
+        hlMarks.forEach(buildLineLayers);
+
         if ('IntersectionObserver' in window) {
           const obs = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
               if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
+                const mark = entry.target;
+                mark.dataset.hlSwept = '1';
+                const layers = markLayers.get(mark) || [];
+                requestAnimationFrame(() => {
+                  layers.forEach(l => l.classList.add('is-swept'));
+                });
+                obs.unobserve(mark);
               }
             });
-          }, { threshold: 0.25 });
+          }, { rootMargin: '-38% 0px -38% 0px', threshold: 0.01 });
           hlMarks.forEach(m => obs.observe(m));
         } else {
-          hlMarks.forEach(m => m.classList.add('is-visible'));
+          hlMarks.forEach(m => {
+            m.dataset.hlSwept = '1';
+            (markLayers.get(m) || []).forEach(l => l.classList.add('is-swept'));
+          });
         }
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => hlMarks.forEach(buildLineLayers), 150);
+        });
       }
 
       function renderWidget(el, data) {

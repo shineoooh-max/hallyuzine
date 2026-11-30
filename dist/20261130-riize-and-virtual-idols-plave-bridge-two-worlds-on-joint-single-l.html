@@ -204,20 +204,30 @@
       font-weight: 800;
     }
 
-    /* 스크롤 형광펜 애니메이션 (좌 -> 우) */
-    mark.hl-reveal {
-      background-color: transparent;
-      background-image: linear-gradient(120deg, rgba(200, 16, 46, 0.18) 0%, rgba(255, 226, 122, 0.72) 100%);
-      background-repeat: no-repeat;
-      background-position: 0 85%;
-      background-size: 0% 42%;
-      color: inherit;
-      padding: 0 0.14em;
-      transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 줄별 순차 형광펜 애니메이션 (Line-by-Line Sequential Sweep) */
+    .article-body {
+      position: relative;
     }
 
-    mark.hl-reveal.is-visible {
-      background-size: 100% 42%;
+    mark.hl-reveal {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    .hl-line-layer {
+      position: absolute;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(200, 16, 46, 0.16) 0%, rgba(255, 224, 102, 0.72) 100%);
+      mix-blend-mode: multiply;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .hl-line-layer.is-swept {
+      transform: scaleX(1);
     }
 
     /* 필수 정적 페이지 브로드시트 레이아웃 */
@@ -828,26 +838,54 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 60px;
-    background: rgba(0, 0, 0, 0.85);
-    color: #ffffff;
-    font-size: 13px;
-    line-height: 1.35;
     display: flex;
     align-items: center;
-    padding: 0 16px;
     margin: 0;
     border-top: none;
     letter-spacing: 0.01em;
     pointer-events: none;
   }
 
-  .fig-caption-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    width: 100%;
+  @media (min-width: 769px) {
+    .article-hero-caption,
+    .article-inline-caption,
+    .gallery-item figcaption {
+      height: 50px;
+      background: rgba(0, 0, 0, 0.80);
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.35;
+      padding: 0 16px;
+    }
+
+    .fig-caption-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .article-hero-caption,
+    .article-inline-caption,
+    .gallery-item figcaption {
+      height: 28px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #d4d4d8;
+      font-size: 10.5px;
+      line-height: 1.2;
+      padding: 0 10px;
+    }
+
+    .fig-caption-text {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
   }
 
   .dossier-box {
@@ -1162,12 +1200,12 @@
       </section>
 
       <div class="article-body">
-        <h2>A Landmark Crossover in K-Pop</h2><p>In a move that underscores how rapidly K-pop is expanding its creative boundaries, SM Entertainment's boy band RIIZE and virtual idol group PLAVE are joining forces for a first-ever collaborative single, "Lowkey." Set to drop alongside its music video at noon on Monday, the track marks RIIZE's very first collaboration since their 2023 debut. For international fans, the pairing represents a fascinating collision of two distinct corners of the modern Korean music industry: a chart-topping, six-member live-action group and a five-member virtual act powered by real vocalists and motion-capture technology.</p><p>While virtual idols have steadily gained traction in Seoul, a high-profile partnership between a major-label powerhouse like RIIZE and VLAST's animated sensation PLAVE signals a new level of mainstream integration. Rather than treating virtual artistry as a separate niche, "Lowkey" places both groups on equal footing, blending their identities into a single, cohesive pop statement.</p>
+        <h2>A Landmark Crossover in K-Pop</h2><p>In a move that underscores how rapidly K-pop is expanding its creative boundaries, SM Entertainment's boy band RIIZE and virtual idol group PLAVE are joining forces for a first-ever collaborative single, "Lowkey." Set to drop alongside its music video at noon on Monday, the track marks RIIZE's very first collaboration since their 2023 debut. For international fans, the pairing represents a fascinating collision of two distinct corners of the modern Korean music industry: a chart-topping, six-member live-action group and a five-member virtual act powered by real vocalists and motion-capture technology.</p><p>While virtual idols have steadily gained traction in Seoul, a high-profile partnership between a major-label powerhouse like RIIZE and VLAST's animated sensation PLAVE signals a new level of mainstream integration. <mark class="hl-reveal">Rather than treating virtual artistry as a separate niche, "Lowkey" places both groups on equal footing, blending their identities into a single, cohesive pop statement.</mark></p>
         <figure class="article-inline-figure">
           <img src="https://newsimg.koreatimes.co.kr/2026/11/30/de2963f8-6bc4-4b5b-aa92-4d923d572087.jpg" alt="RIIZE and Virtual Idols PLAVE Bridge Two Worlds on Joint Single 'Lowkey'" class="js-zoomable" data-caption="RIIZE and PLAVE unite for their collaborative single 'Lowkey.'. (Photo: The Korea Times)" loading="lazy" />
           <figcaption class="article-inline-caption"><span class="fig-caption-text">RIIZE and PLAVE unite for their collaborative single 'Lowkey.'. (Photo: The Korea Times)</span></figcaption>
         </figure>
-        <h2>UK Garage Meets Sci-Fi Storytelling</h2><p>Sonically, "Lowkey" leans into UK garage—a British electronic dance genre celebrated for its skipping, syncopated beats. The track pairs crisp UK garage rhythm synths with a heavy bass line and groovy drums, offering a sleek, club-ready backdrop that suits both RIIZE's dynamic performance style and PLAVE's polished vocal harmonies. The lyrics mirror the novelty of the collaboration itself, telling a love story about two individuals from entirely different worlds who come together to build a new realm of their own.</p><p>The accompanying music video brings this narrative to life with a playful sci-fi premise. After their warp device malfunctions, both groups crash-land in an unfamiliar world. Once they locate one another in the strange new landscape, the real-life members of RIIZE and the animated members of PLAVE unite to perform the song's choreography side by side.</p><h2>Redefining the Modern Idol Stage</h2><p>For RIIZE, who have spent the past two years establishing themselves as one of K-pop's leading fifth-generation acts, stepping into an animated universe offers a fresh creative challenge. Meanwhile, PLAVE continues to prove that motion-capture performers can command the same cultural weight and artistic credibility as traditional idols.</p><p>As the lines between physical and digital entertainment continue to blur, "Lowkey" stands out as more than just a seasonal single. It is a blueprint for how K-pop's next era might look—one where technology and human artistry do not compete, but instead share the spotlight on the same stage.</p>
+        <h2>UK Garage Meets Sci-Fi Storytelling</h2><p><mark class="hl-reveal">Sonically, "Lowkey" leans into UK garage—a British electronic dance genre celebrated for its skipping, syncopated beats.</mark> The track pairs crisp UK garage rhythm synths with a heavy bass line and groovy drums, offering a sleek, club-ready backdrop that suits both RIIZE's dynamic performance style and PLAVE's polished vocal harmonies. The lyrics mirror the novelty of the collaboration itself, telling a love story about two individuals from entirely different worlds who come together to build a new realm of their own.</p><p>The accompanying music video brings this narrative to life with a playful sci-fi premise. After their warp device malfunctions, both groups crash-land in an unfamiliar world. Once they locate one another in the strange new landscape, the real-life members of RIIZE and the animated members of PLAVE unite to perform the song's choreography side by side.</p><h2>Redefining the Modern Idol Stage</h2><p>For RIIZE, who have spent the past two years establishing themselves as one of K-pop's leading fifth-generation acts, stepping into an animated universe offers a fresh creative challenge. Meanwhile, PLAVE continues to prove that motion-capture performers can command the same cultural weight and artistic credibility as traditional idols.</p><p>As the lines between physical and digital entertainment continue to blur, "Lowkey" stands out as more than just a seasonal single. It is a blueprint for how K-pop's next era might look—one where technology and human artistry do not compete, but instead share the spotlight on the same stage.</p>
       </div>
 
       
@@ -1412,22 +1450,79 @@
       const clientId = getClientId();
       const isBoostParam = new URLSearchParams(window.location.search).get('boost') === '1';
 
-      // 스크롤 형광펜 애니메이션 (IntersectionObserver)
-      const hlMarks = document.querySelectorAll('mark.hl-reveal');
-      if (hlMarks.length) {
+      // 줄별 순차 형광펜 애니메이션 (getClientRects + 화면 중앙 트리거 + 리사이즈 재계산)
+      const articleBody = document.querySelector('.article-body');
+      const hlMarks = Array.from(document.querySelectorAll('.article-body mark.hl-reveal'));
+      if (articleBody && hlMarks.length) {
+        const markLayers = new Map();
+
+        function buildLineLayers(mark) {
+          const prev = markLayers.get(mark) || [];
+          prev.forEach(node => node.remove());
+
+          const bodyRect = articleBody.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(mark);
+          const rawRects = Array.from(range.getClientRects()).filter(r => r.width > 1 && r.height > 1);
+
+          // 같은 줄(세로 좌표 유사) 사각형 병합
+          const lines = [];
+          rawRects.forEach(r => {
+            const last = lines[lines.length - 1];
+            if (last && Math.abs(last.top - r.top) < 6) {
+              last.right = Math.max(last.right, r.right);
+              last.left = Math.min(last.left, r.left);
+              last.bottom = Math.max(last.bottom, r.bottom);
+            } else {
+              lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+            }
+          });
+
+          const alreadySwept = mark.dataset.hlSwept === '1';
+          const created = lines.map((ln, idx) => {
+            const layer = document.createElement('span');
+            layer.className = 'hl-line-layer' + (alreadySwept ? ' is-swept' : '');
+            const lineH = Math.max(6, (ln.bottom - ln.top) * 0.52);
+            layer.style.left = (ln.left - bodyRect.left - 2) + 'px';
+            layer.style.top = (ln.bottom - bodyRect.top - lineH + 1) + 'px';
+            layer.style.width = (ln.right - ln.left + 4) + 'px';
+            layer.style.height = lineH + 'px';
+            layer.style.transitionDelay = alreadySwept ? '0s' : (idx * 0.45) + 's';
+            articleBody.appendChild(layer);
+            return layer;
+          });
+          markLayers.set(mark, created);
+        }
+
+        hlMarks.forEach(buildLineLayers);
+
         if ('IntersectionObserver' in window) {
           const obs = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
               if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
+                const mark = entry.target;
+                mark.dataset.hlSwept = '1';
+                const layers = markLayers.get(mark) || [];
+                requestAnimationFrame(() => {
+                  layers.forEach(l => l.classList.add('is-swept'));
+                });
+                obs.unobserve(mark);
               }
             });
-          }, { threshold: 0.25 });
+          }, { rootMargin: '-38% 0px -38% 0px', threshold: 0.01 });
           hlMarks.forEach(m => obs.observe(m));
         } else {
-          hlMarks.forEach(m => m.classList.add('is-visible'));
+          hlMarks.forEach(m => {
+            m.dataset.hlSwept = '1';
+            (markLayers.get(m) || []).forEach(l => l.classList.add('is-swept'));
+          });
         }
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => hlMarks.forEach(buildLineLayers), 150);
+        });
       }
 
       function renderWidget(el, data) {

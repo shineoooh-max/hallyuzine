@@ -61,7 +61,7 @@ EDITORIAL VOICE & STYLE RULES (STRICT):
 - Write in the sharp, authoritative, witty magazine register of Vulture and The New York Times Arts section.
 - NEVER use AI cliches or filler phrases: "delve into", "testament to", "game-changer", "make waves", "tapestry", "landscape", "resonates deeply", "in conclusion", "it remains to be seen", "a force to be reckoned with".
 - Ground every chapter in concrete numbers, chart positions, box-office figures, release dates, and real international fandom reactions (Reddit/X/global streaming buzz).
-- Highlight 1 to 2 of the sharpest, most quotable sentences in the body by wrapping them in <mark class="hl-reveal">...</mark> tags.
+- Highlight 1 to 2 of the sharpest, most quotable sentences ONLY in sections AFTER the first <h2> heading by wrapping them in <mark class="hl-reveal">...</mark> tags. NEVER place <mark class="hl-reveal"> in the intro before the first <h2> heading.
 
 First, evaluate if this topic has genuine appeal to global 10-30 K-Pop or K-Drama/Film fans. If it is domestic Korean politics, crime, local variety banter, or off-topic, return ONLY:
 {{"skip": true}}
@@ -248,6 +248,48 @@ def format_photo_caption(scene_caption: str, source_name: str, fallback_credit: 
             desc += "."
         return f"{desc} (Photo: {clean_src})"
     return f"(Photo: {clean_src})"
+
+
+def enforce_hl_after_first_heading(body_html: str) -> str:
+    """첫 번째 소제목(<h2>/<h3>) 이전의 형광펜은 제거하고, 이후 섹션에만 1~2곳 적용."""
+    if not body_html:
+        return body_html
+
+    m = re.search(r"<h[23][^>]*>", body_html, re.IGNORECASE)
+    if not m:
+        return re.sub(r"</?mark\b[^>]*>", "", body_html, flags=re.IGNORECASE)
+
+    intro = re.sub(r"</?mark\b[^>]*>", "", body_html[:m.start()], flags=re.IGNORECASE)
+    rest = body_html[m.start():]
+
+    existing_marks = list(re.finditer(r"<mark\b[^>]*class=[\"'][^\"']*hl-reveal[^\"']*[\"'][^>]*>.*?</mark>", rest, re.IGNORECASE | re.DOTALL))
+    if existing_marks:
+        # 최대 2개까지만 유지
+        if len(existing_marks) > 2:
+            for extra in reversed(existing_marks[2:]):
+                plain = re.sub(r"</?mark\b[^>]*>", "", extra.group(0), flags=re.IGNORECASE)
+                rest = rest[:extra.start()] + plain + rest[extra.end():]
+        return intro + rest
+
+    # 기존 기사에 <mark class="hl-reveal">가 없으면 첫 소제목 이후 문단에서 핵심 1~2문장 자동 매핑
+    wrapped = 0
+    def wrap_sentence(match):
+        nonlocal wrapped
+        p_tag = match.group(0)
+        if wrapped >= 2:
+            return p_tag
+        inner = match.group(1)
+        if "<" in inner:
+            return p_tag
+        sentences = re.split(r"(?<=[.!?])\s+", inner.strip())
+        for s in sentences:
+            if 45 <= len(s) <= 170:
+                wrapped += 1
+                return p_tag.replace(s, f'<mark class="hl-reveal">{s}</mark>', 1)
+        return p_tag
+
+    rest = re.sub(r"<p[^>]*>(.*?)</p>", wrap_sentence, rest, flags=re.IGNORECASE | re.DOTALL)
+    return intro + rest
 
 
 def inject_inline_images(body_html: str, inline_images: list[str], caption: str, alt_title: str) -> str:
@@ -696,7 +738,8 @@ def build_site() -> None:
             post.get("source_name", ""),
             post.get("image_credit", "")
         )
-        enriched_body_html = inject_inline_images(post["body_html"], inline_images, caption_text, post["title"])
+        processed_body = enforce_hl_after_first_heading(post["body_html"])
+        enriched_body_html = inject_inline_images(processed_body, inline_images, caption_text, post["title"])
         gallery_html = render_photo_gallery(gallery_images, caption_text, post["title"])
         article_poll_html = render_article_poll_widget(post)
         sidebar_clash_html = render_clash_widget(debate, variant="sidebar")

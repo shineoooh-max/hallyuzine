@@ -204,20 +204,30 @@
       font-weight: 800;
     }
 
-    /* 스크롤 형광펜 애니메이션 (좌 -> 우) */
-    mark.hl-reveal {
-      background-color: transparent;
-      background-image: linear-gradient(120deg, rgba(200, 16, 46, 0.18) 0%, rgba(255, 226, 122, 0.72) 100%);
-      background-repeat: no-repeat;
-      background-position: 0 85%;
-      background-size: 0% 42%;
-      color: inherit;
-      padding: 0 0.14em;
-      transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 줄별 순차 형광펜 애니메이션 (Line-by-Line Sequential Sweep) */
+    .article-body {
+      position: relative;
     }
 
-    mark.hl-reveal.is-visible {
-      background-size: 100% 42%;
+    mark.hl-reveal {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    .hl-line-layer {
+      position: absolute;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(200, 16, 46, 0.16) 0%, rgba(255, 224, 102, 0.72) 100%);
+      mix-blend-mode: multiply;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .hl-line-layer.is-swept {
+      transform: scaleX(1);
     }
 
     /* 필수 정적 페이지 브로드시트 레이아웃 */
@@ -828,26 +838,54 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 60px;
-    background: rgba(0, 0, 0, 0.85);
-    color: #ffffff;
-    font-size: 13px;
-    line-height: 1.35;
     display: flex;
     align-items: center;
-    padding: 0 16px;
     margin: 0;
     border-top: none;
     letter-spacing: 0.01em;
     pointer-events: none;
   }
 
-  .fig-caption-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    width: 100%;
+  @media (min-width: 769px) {
+    .article-hero-caption,
+    .article-inline-caption,
+    .gallery-item figcaption {
+      height: 50px;
+      background: rgba(0, 0, 0, 0.80);
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.35;
+      padding: 0 16px;
+    }
+
+    .fig-caption-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .article-hero-caption,
+    .article-inline-caption,
+    .gallery-item figcaption {
+      height: 28px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #d4d4d8;
+      font-size: 10.5px;
+      line-height: 1.2;
+      padding: 0 10px;
+    }
+
+    .fig-caption-text {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
   }
 
   .dossier-box {
@@ -1162,7 +1200,7 @@
       </section>
 
       <div class="article-body">
-        <h3>A New Barometer for Asian Pop</h3><p>For years, measuring K-pop’s true regional footprint meant piecing together fragmented data from separate national platforms. That changed in June with the launch of the Global-K Chart, an ambitious cross-border initiative uniting South Korea’s Melon, China’s Tencent Music, and Japan’s Line Music. On Thursday, Melon unveiled its inaugural report based on this tri-nation data, offering an unprecedented look at how K-pop is consumed across Asia’s three largest music markets.</p><p>Analyzing daily chart performance from May 11 through September 30, the report highlights a fascinating divergence in regional tastes. Rather than a single act sweeping all three territories, the data crowned three distinct champions: rookie girl group Rescene in South Korea, metaverse pioneers aespa in China, and global juggernauts BTS in Japan.</p><h3>Distinct Tastes Across Three Markets</h3><p>In South Korea, the story of the summer belonged to Rescene. The rising girl group secured the most No. 1 rankings on Melon’s daily chart, fueled by the sleeper-hit resurgence of their track "Love Attack," which began climbing the rankings in earnest this July. Their domestic triumph underscores how organic word-of-mouth and viral appeal can still propel newer acts to the top of Korea’s notoriously competitive streaming landscape.</p><p>Meanwhile, aespa’s futuristic sound and high-concept visuals solidified their reign in China, where they topped Tencent Music’s daily charts more than any other K-pop act. In Japan, BTS once again proved why Melon described them as a "living legend," dominating Line Music’s rankings with an enduring fanbase that continues to stream their catalog at unmatched levels.</p><h3>The Broader K-Pop Pantheon</h3><p>Beyond the three regional leaders, the integrated Global-K Chart showcased the sheer depth of K-pop’s current roster. Across the tracking period, seven powerhouse acts managed to clinch the No. 1 spot at least once on the combined chart: BTS, aespa, BIGBANG, Le Sserafim, Riize, Stray Kids, and Itzy.</p><p>Longevity, however, belonged to the industry’s most formidable titans. BTS and aespa recorded the longest stays within the integrated Top 10, demonstrating a rare balance of immediate impact and sustained global engagement. As the Global-K Chart continues to evolve, it offers international fans and industry insiders alike a clearer, more unified lens into the shifting tides of Asian pop culture.</p>
+        <h3>A New Barometer for Asian Pop</h3><p><mark class="hl-reveal">For years, measuring K-pop’s true regional footprint meant piecing together fragmented data from separate national platforms.</mark> That changed in June with the launch of the Global-K Chart, an ambitious cross-border initiative uniting South Korea’s Melon, China’s Tencent Music, and Japan’s Line Music. On Thursday, Melon unveiled its inaugural report based on this tri-nation data, offering an unprecedented look at how K-pop is consumed across Asia’s three largest music markets.</p><p><mark class="hl-reveal">Analyzing daily chart performance from May 11 through September 30, the report highlights a fascinating divergence in regional tastes.</mark> Rather than a single act sweeping all three territories, the data crowned three distinct champions: rookie girl group Rescene in South Korea, metaverse pioneers aespa in China, and global juggernauts BTS in Japan.</p><h3>Distinct Tastes Across Three Markets</h3><p>In South Korea, the story of the summer belonged to Rescene. The rising girl group secured the most No. 1 rankings on Melon’s daily chart, fueled by the sleeper-hit resurgence of their track "Love Attack," which began climbing the rankings in earnest this July. Their domestic triumph underscores how organic word-of-mouth and viral appeal can still propel newer acts to the top of Korea’s notoriously competitive streaming landscape.</p><p>Meanwhile, aespa’s futuristic sound and high-concept visuals solidified their reign in China, where they topped Tencent Music’s daily charts more than any other K-pop act. In Japan, BTS once again proved why Melon described them as a "living legend," dominating Line Music’s rankings with an enduring fanbase that continues to stream their catalog at unmatched levels.</p><h3>The Broader K-Pop Pantheon</h3><p>Beyond the three regional leaders, the integrated Global-K Chart showcased the sheer depth of K-pop’s current roster. Across the tracking period, seven powerhouse acts managed to clinch the No. 1 spot at least once on the combined chart: BTS, aespa, BIGBANG, Le Sserafim, Riize, Stray Kids, and Itzy.</p><p>Longevity, however, belonged to the industry’s most formidable titans. BTS and aespa recorded the longest stays within the integrated Top 10, demonstrating a rare balance of immediate impact and sustained global engagement. As the Global-K Chart continues to evolve, it offers international fans and industry insiders alike a clearer, more unified lens into the shifting tides of Asian pop culture.</p>
       </div>
 
       
@@ -1407,22 +1445,79 @@
       const clientId = getClientId();
       const isBoostParam = new URLSearchParams(window.location.search).get('boost') === '1';
 
-      // 스크롤 형광펜 애니메이션 (IntersectionObserver)
-      const hlMarks = document.querySelectorAll('mark.hl-reveal');
-      if (hlMarks.length) {
+      // 줄별 순차 형광펜 애니메이션 (getClientRects + 화면 중앙 트리거 + 리사이즈 재계산)
+      const articleBody = document.querySelector('.article-body');
+      const hlMarks = Array.from(document.querySelectorAll('.article-body mark.hl-reveal'));
+      if (articleBody && hlMarks.length) {
+        const markLayers = new Map();
+
+        function buildLineLayers(mark) {
+          const prev = markLayers.get(mark) || [];
+          prev.forEach(node => node.remove());
+
+          const bodyRect = articleBody.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(mark);
+          const rawRects = Array.from(range.getClientRects()).filter(r => r.width > 1 && r.height > 1);
+
+          // 같은 줄(세로 좌표 유사) 사각형 병합
+          const lines = [];
+          rawRects.forEach(r => {
+            const last = lines[lines.length - 1];
+            if (last && Math.abs(last.top - r.top) < 6) {
+              last.right = Math.max(last.right, r.right);
+              last.left = Math.min(last.left, r.left);
+              last.bottom = Math.max(last.bottom, r.bottom);
+            } else {
+              lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+            }
+          });
+
+          const alreadySwept = mark.dataset.hlSwept === '1';
+          const created = lines.map((ln, idx) => {
+            const layer = document.createElement('span');
+            layer.className = 'hl-line-layer' + (alreadySwept ? ' is-swept' : '');
+            const lineH = Math.max(6, (ln.bottom - ln.top) * 0.52);
+            layer.style.left = (ln.left - bodyRect.left - 2) + 'px';
+            layer.style.top = (ln.bottom - bodyRect.top - lineH + 1) + 'px';
+            layer.style.width = (ln.right - ln.left + 4) + 'px';
+            layer.style.height = lineH + 'px';
+            layer.style.transitionDelay = alreadySwept ? '0s' : (idx * 0.45) + 's';
+            articleBody.appendChild(layer);
+            return layer;
+          });
+          markLayers.set(mark, created);
+        }
+
+        hlMarks.forEach(buildLineLayers);
+
         if ('IntersectionObserver' in window) {
           const obs = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
               if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
+                const mark = entry.target;
+                mark.dataset.hlSwept = '1';
+                const layers = markLayers.get(mark) || [];
+                requestAnimationFrame(() => {
+                  layers.forEach(l => l.classList.add('is-swept'));
+                });
+                obs.unobserve(mark);
               }
             });
-          }, { threshold: 0.25 });
+          }, { rootMargin: '-38% 0px -38% 0px', threshold: 0.01 });
           hlMarks.forEach(m => obs.observe(m));
         } else {
-          hlMarks.forEach(m => m.classList.add('is-visible'));
+          hlMarks.forEach(m => {
+            m.dataset.hlSwept = '1';
+            (markLayers.get(m) || []).forEach(l => l.classList.add('is-swept'));
+          });
         }
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => hlMarks.forEach(buildLineLayers), 150);
+        });
       }
 
       function renderWidget(el, data) {

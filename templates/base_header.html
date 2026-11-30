@@ -191,20 +191,30 @@
       font-weight: 800;
     }
 
-    /* 스크롤 형광펜 애니메이션 (좌 -> 우) */
-    mark.hl-reveal {
-      background-color: transparent;
-      background-image: linear-gradient(120deg, rgba(200, 16, 46, 0.18) 0%, rgba(255, 226, 122, 0.72) 100%);
-      background-repeat: no-repeat;
-      background-position: 0 85%;
-      background-size: 0% 42%;
-      color: inherit;
-      padding: 0 0.14em;
-      transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 줄별 순차 형광펜 애니메이션 (Line-by-Line Sequential Sweep) */
+    .article-body {
+      position: relative;
     }
 
-    mark.hl-reveal.is-visible {
-      background-size: 100% 42%;
+    mark.hl-reveal {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    .hl-line-layer {
+      position: absolute;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(200, 16, 46, 0.16) 0%, rgba(255, 224, 102, 0.72) 100%);
+      mix-blend-mode: multiply;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .hl-line-layer.is-swept {
+      transform: scaleX(1);
     }
 
     /* 필수 정적 페이지 브로드시트 레이아웃 */

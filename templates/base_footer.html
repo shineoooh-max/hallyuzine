@@ -38,22 +38,79 @@
       const clientId = getClientId();
       const isBoostParam = new URLSearchParams(window.location.search).get('boost') === '1';
 
-      // 스크롤 형광펜 애니메이션 (IntersectionObserver)
-      const hlMarks = document.querySelectorAll('mark.hl-reveal');
-      if (hlMarks.length) {
+      // 줄별 순차 형광펜 애니메이션 (getClientRects + 화면 중앙 트리거 + 리사이즈 재계산)
+      const articleBody = document.querySelector('.article-body');
+      const hlMarks = Array.from(document.querySelectorAll('.article-body mark.hl-reveal'));
+      if (articleBody && hlMarks.length) {
+        const markLayers = new Map();
+
+        function buildLineLayers(mark) {
+          const prev = markLayers.get(mark) || [];
+          prev.forEach(node => node.remove());
+
+          const bodyRect = articleBody.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(mark);
+          const rawRects = Array.from(range.getClientRects()).filter(r => r.width > 1 && r.height > 1);
+
+          // 같은 줄(세로 좌표 유사) 사각형 병합
+          const lines = [];
+          rawRects.forEach(r => {
+            const last = lines[lines.length - 1];
+            if (last && Math.abs(last.top - r.top) < 6) {
+              last.right = Math.max(last.right, r.right);
+              last.left = Math.min(last.left, r.left);
+              last.bottom = Math.max(last.bottom, r.bottom);
+            } else {
+              lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+            }
+          });
+
+          const alreadySwept = mark.dataset.hlSwept === '1';
+          const created = lines.map((ln, idx) => {
+            const layer = document.createElement('span');
+            layer.className = 'hl-line-layer' + (alreadySwept ? ' is-swept' : '');
+            const lineH = Math.max(6, (ln.bottom - ln.top) * 0.52);
+            layer.style.left = (ln.left - bodyRect.left - 2) + 'px';
+            layer.style.top = (ln.bottom - bodyRect.top - lineH + 1) + 'px';
+            layer.style.width = (ln.right - ln.left + 4) + 'px';
+            layer.style.height = lineH + 'px';
+            layer.style.transitionDelay = alreadySwept ? '0s' : (idx * 0.45) + 's';
+            articleBody.appendChild(layer);
+            return layer;
+          });
+          markLayers.set(mark, created);
+        }
+
+        hlMarks.forEach(buildLineLayers);
+
         if ('IntersectionObserver' in window) {
           const obs = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
               if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
+                const mark = entry.target;
+                mark.dataset.hlSwept = '1';
+                const layers = markLayers.get(mark) || [];
+                requestAnimationFrame(() => {
+                  layers.forEach(l => l.classList.add('is-swept'));
+                });
+                obs.unobserve(mark);
               }
             });
-          }, { threshold: 0.25 });
+          }, { rootMargin: '-38% 0px -38% 0px', threshold: 0.01 });
           hlMarks.forEach(m => obs.observe(m));
         } else {
-          hlMarks.forEach(m => m.classList.add('is-visible'));
+          hlMarks.forEach(m => {
+            m.dataset.hlSwept = '1';
+            (markLayers.get(m) || []).forEach(l => l.classList.add('is-swept'));
+          });
         }
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => hlMarks.forEach(buildLineLayers), 150);
+        });
       }
 
       function renderWidget(el, data) {

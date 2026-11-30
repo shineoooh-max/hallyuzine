@@ -204,20 +204,30 @@
       font-weight: 800;
     }
 
-    /* 스크롤 형광펜 애니메이션 (좌 -> 우) */
-    mark.hl-reveal {
-      background-color: transparent;
-      background-image: linear-gradient(120deg, rgba(200, 16, 46, 0.18) 0%, rgba(255, 226, 122, 0.72) 100%);
-      background-repeat: no-repeat;
-      background-position: 0 85%;
-      background-size: 0% 42%;
-      color: inherit;
-      padding: 0 0.14em;
-      transition: background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 줄별 순차 형광펜 애니메이션 (Line-by-Line Sequential Sweep) */
+    .article-body {
+      position: relative;
     }
 
-    mark.hl-reveal.is-visible {
-      background-size: 100% 42%;
+    mark.hl-reveal {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    .hl-line-layer {
+      position: absolute;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(200, 16, 46, 0.16) 0%, rgba(255, 224, 102, 0.72) 100%);
+      mix-blend-mode: multiply;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .hl-line-layer.is-swept {
+      transform: scaleX(1);
     }
 
     /* 필수 정적 페이지 브로드시트 레이아웃 */
@@ -828,26 +838,54 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 60px;
-    background: rgba(0, 0, 0, 0.85);
-    color: #ffffff;
-    font-size: 13px;
-    line-height: 1.35;
     display: flex;
     align-items: center;
-    padding: 0 16px;
     margin: 0;
     border-top: none;
     letter-spacing: 0.01em;
     pointer-events: none;
   }
 
-  .fig-caption-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    width: 100%;
+  @media (min-width: 769px) {
+    .article-hero-caption,
+    .article-inline-caption,
+    .gallery-item figcaption {
+      height: 50px;
+      background: rgba(0, 0, 0, 0.80);
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.35;
+      padding: 0 16px;
+    }
+
+    .fig-caption-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .article-hero-caption,
+    .article-inline-caption,
+    .gallery-item figcaption {
+      height: 28px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #d4d4d8;
+      font-size: 10.5px;
+      line-height: 1.2;
+      padding: 0 10px;
+    }
+
+    .fig-caption-text {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
   }
 
   .dossier-box {
@@ -1162,7 +1200,7 @@
       </section>
 
       <div class="article-body">
-        <h3>A Bold Departure from the Signature Look</h3><p>Karina of the global K-pop phenomenon aespa has once again proven her status as a modern style chameleon. On Wednesday, the star took to her personal social media account to share a series of behind-the-scenes photographs from an upcoming shoot, captioned simply with "Really Luv." The centerpiece of the reveal was a dramatic departure from her usual long, flowing tresses: a razor-sharp, chin-length black bob.</p><p>Styled with a precise center part, the minimalist cut is notoriously difficult to pull off, yet Karina wears it with effortless authority. The sleek silhouette frames her face, drawing immediate attention to her striking, sculptural features and adding an edge of sophisticated maturity to her visual repertoire.</p><h3>Monochrome Elegance and High-Fashion Poise</h3><p>Complementing the bold new hair, Karina's wardrobe for the shoot leaned into timeless, high-fashion minimalism. She appeared in a series of strapless black and white dresses that highlighted her slender frame, paired with understated, elegant jewelry. The monochrome palette allowed the architectural lines of both her attire and her new haircut to take center stage.</p><p>Across the candid frames, her confident poses and poised expressions elevated the behind-the-scenes glimpses into editorial-grade imagery. It is a masterclass in contemporary K-pop styling, where less is decidedly more, and every detail feels intentional and polished.</p><h3>Global Fans React to the Viral Reveal</h3><p>Unsurprisingly, the transformation sparked an immediate wave of excitement across international fan communities. Within hours, the comments section was flooded with praise and stunned reactions, ranging from "You're so pretty" and "Absolutely beautiful" to playful surprise at the sudden chop, with fans asking, "What's going on with your hair?"</p><p>As aespa continues to command global attention, Karina's willingness to experiment with her image reinforces her influence beyond the stage. Whether through futuristic concept visuals or classic, stripped-back glamour, she remains one of K-culture's most compelling fashion figures.</p>
+        <h3>A Bold Departure from the Signature Look</h3><p><mark class="hl-reveal">Karina of the global K-pop phenomenon aespa has once again proven her status as a modern style chameleon.</mark> On Wednesday, the star took to her personal social media account to share a series of behind-the-scenes photographs from an upcoming shoot, captioned simply with "Really Luv." The centerpiece of the reveal was a dramatic departure from her usual long, flowing tresses: a razor-sharp, chin-length black bob.</p><p><mark class="hl-reveal">Styled with a precise center part, the minimalist cut is notoriously difficult to pull off, yet Karina wears it with effortless authority.</mark> The sleek silhouette frames her face, drawing immediate attention to her striking, sculptural features and adding an edge of sophisticated maturity to her visual repertoire.</p><h3>Monochrome Elegance and High-Fashion Poise</h3><p>Complementing the bold new hair, Karina's wardrobe for the shoot leaned into timeless, high-fashion minimalism. She appeared in a series of strapless black and white dresses that highlighted her slender frame, paired with understated, elegant jewelry. The monochrome palette allowed the architectural lines of both her attire and her new haircut to take center stage.</p><p>Across the candid frames, her confident poses and poised expressions elevated the behind-the-scenes glimpses into editorial-grade imagery. It is a masterclass in contemporary K-pop styling, where less is decidedly more, and every detail feels intentional and polished.</p><h3>Global Fans React to the Viral Reveal</h3><p>Unsurprisingly, the transformation sparked an immediate wave of excitement across international fan communities. Within hours, the comments section was flooded with praise and stunned reactions, ranging from "You're so pretty" and "Absolutely beautiful" to playful surprise at the sudden chop, with fans asking, "What's going on with your hair?"</p><p>As aespa continues to command global attention, Karina's willingness to experiment with her image reinforces her influence beyond the stage. Whether through futuristic concept visuals or classic, stripped-back glamour, she remains one of K-culture's most compelling fashion figures.</p>
       </div>
 
       
@@ -1407,22 +1445,79 @@
       const clientId = getClientId();
       const isBoostParam = new URLSearchParams(window.location.search).get('boost') === '1';
 
-      // 스크롤 형광펜 애니메이션 (IntersectionObserver)
-      const hlMarks = document.querySelectorAll('mark.hl-reveal');
-      if (hlMarks.length) {
+      // 줄별 순차 형광펜 애니메이션 (getClientRects + 화면 중앙 트리거 + 리사이즈 재계산)
+      const articleBody = document.querySelector('.article-body');
+      const hlMarks = Array.from(document.querySelectorAll('.article-body mark.hl-reveal'));
+      if (articleBody && hlMarks.length) {
+        const markLayers = new Map();
+
+        function buildLineLayers(mark) {
+          const prev = markLayers.get(mark) || [];
+          prev.forEach(node => node.remove());
+
+          const bodyRect = articleBody.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(mark);
+          const rawRects = Array.from(range.getClientRects()).filter(r => r.width > 1 && r.height > 1);
+
+          // 같은 줄(세로 좌표 유사) 사각형 병합
+          const lines = [];
+          rawRects.forEach(r => {
+            const last = lines[lines.length - 1];
+            if (last && Math.abs(last.top - r.top) < 6) {
+              last.right = Math.max(last.right, r.right);
+              last.left = Math.min(last.left, r.left);
+              last.bottom = Math.max(last.bottom, r.bottom);
+            } else {
+              lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+            }
+          });
+
+          const alreadySwept = mark.dataset.hlSwept === '1';
+          const created = lines.map((ln, idx) => {
+            const layer = document.createElement('span');
+            layer.className = 'hl-line-layer' + (alreadySwept ? ' is-swept' : '');
+            const lineH = Math.max(6, (ln.bottom - ln.top) * 0.52);
+            layer.style.left = (ln.left - bodyRect.left - 2) + 'px';
+            layer.style.top = (ln.bottom - bodyRect.top - lineH + 1) + 'px';
+            layer.style.width = (ln.right - ln.left + 4) + 'px';
+            layer.style.height = lineH + 'px';
+            layer.style.transitionDelay = alreadySwept ? '0s' : (idx * 0.45) + 's';
+            articleBody.appendChild(layer);
+            return layer;
+          });
+          markLayers.set(mark, created);
+        }
+
+        hlMarks.forEach(buildLineLayers);
+
         if ('IntersectionObserver' in window) {
           const obs = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
               if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
+                const mark = entry.target;
+                mark.dataset.hlSwept = '1';
+                const layers = markLayers.get(mark) || [];
+                requestAnimationFrame(() => {
+                  layers.forEach(l => l.classList.add('is-swept'));
+                });
+                obs.unobserve(mark);
               }
             });
-          }, { threshold: 0.25 });
+          }, { rootMargin: '-38% 0px -38% 0px', threshold: 0.01 });
           hlMarks.forEach(m => obs.observe(m));
         } else {
-          hlMarks.forEach(m => m.classList.add('is-visible'));
+          hlMarks.forEach(m => {
+            m.dataset.hlSwept = '1';
+            (markLayers.get(m) || []).forEach(l => l.classList.add('is-swept'));
+          });
         }
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => hlMarks.forEach(buildLineLayers), 150);
+        });
       }
 
       function renderWidget(el, data) {
