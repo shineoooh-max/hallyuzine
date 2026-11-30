@@ -215,6 +215,13 @@ def render_header(
         "<!--{{NAV_KPOP_ACTIVE}}-->": "active" if norm_nav == "kpop" else "",
         "<!--{{NAV_OTT_ACTIVE}}-->": "active" if norm_nav == "ott" else "",
     }
+    if os.path.exists(os.path.join("assets", "logo.svg")):
+        logo_html = f'<img src="/assets/logo.svg" alt="{config.SITE_NAME}" class="masthead-logo-img" />'
+    elif os.path.exists(os.path.join("assets", "logo.png")):
+        logo_html = f'<img src="/assets/logo.png" alt="{config.SITE_NAME}" class="masthead-logo-img" />'
+    else:
+        logo_html = f'<span class="masthead-logo">{config.SITE_NAME}</span>'
+
     replacements = {
         "<!--{{PAGE_TITLE}}-->": page_title,
         "<!--{{META_DESCRIPTION}}-->": meta_desc,
@@ -222,6 +229,7 @@ def render_header(
         "<!--{{OG_TYPE}}-->": og_type,
         "<!--{{OG_IMAGE}}-->": og_image,
         "<!--{{ISSUE_DATE}}-->": issue_date,
+        "<!--{{MASTHEAD_LOGO}}-->": logo_html,
         "<!--{{JSON_LD_SCHEMA}}-->": json_ld,
         **nav_flags
     }
@@ -657,6 +665,8 @@ def build_site() -> None:
     if os.path.exists(config.OUTPUT_DIR):
         shutil.rmtree(config.OUTPUT_DIR)
     os.makedirs(config.OUTPUT_DIR, exist_ok=True)
+    if os.path.isdir("assets"):
+        shutil.copytree("assets", os.path.join(config.OUTPUT_DIR, "assets"), dirs_exist_ok=True)
 
     if not posts:
         print("[Builder] 발행할 기사가 없어 빌드를 종료합니다.", flush=True)
