@@ -20,6 +20,21 @@
   </footer>
   <script>
     (function () {
+      // 톱기사(#01 TOP BUZZ) 세로형 이미지 자동 감지 -> .is-portrait 클래스 부여
+      document.querySelectorAll('img.js-lead-img').forEach(img => {
+        function checkPortrait() {
+          if (img.naturalWidth > 0 && img.naturalHeight > img.naturalWidth) {
+            const box = img.closest('.lead-story');
+            if (box) box.classList.add('is-portrait');
+          }
+        }
+        if (img.complete && img.naturalWidth > 0) {
+          checkPortrait();
+        } else {
+          img.addEventListener('load', checkPortrait, { once: true });
+        }
+      });
+
       const widgets = document.querySelectorAll('.js-live-poll');
       if (!widgets.length) return;
 

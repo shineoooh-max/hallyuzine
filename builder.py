@@ -447,6 +447,29 @@ STATIC_PAGES = [
 ]
 
 
+def render_lead_story(p: dict) -> str:
+    return f"""
+    <article class="lead-story">
+      <div class="lead-text">
+        <div class="lead-meta-row">
+          <span class="rank-pill">#01 TOP BUZZ</span>
+          <span class="cat-tag">{p['category_label']} • <span class="buzz-score">SCORE {p.get('buzz_score', 96)}</span></span>
+          <span class="lead-date">{p['published_display']}</span>
+        </div>
+        <a href="{p['slug']}" class="lead-link">
+          <h1 class="lead-title">{p['title']}</h1>
+          <p class="lead-deck">{p['subtitle']}</p>
+        </a>
+      </div>
+      <a href="{p['slug']}" class="lead-media-link">
+        <div class="lead-media">
+          <img src="{p['image_url']}" alt="{p['title']}" class="js-lead-img" />
+        </div>
+      </a>
+    </article>
+    """
+
+
 def build_static_pages(issue_date_str: str, current_year: str, og_image: str) -> list[str]:
     slugs = []
     for sp in STATIC_PAGES:
@@ -786,6 +809,9 @@ def build_site() -> None:
         if not cat_posts:
             cat_posts = posts[:6]
 
+        cat_lead_html = render_lead_story(cat_posts[0]) if cat_posts else ""
+        grid_posts = cat_posts[1:] if len(cat_posts) > 1 else cat_posts
+
         cards_html = "\n".join([
             f"""
             <a href="{p['slug']}" class="cat-card">
@@ -800,7 +826,7 @@ def build_site() -> None:
               </div>
             </a>
             """
-            for p in cat_posts
+            for p in grid_posts
         ])
 
         canonical = f"{config.SITE_URL}/{cat_info['slug']}"
@@ -820,6 +846,7 @@ def build_site() -> None:
         page_html = page_html.replace("<!--{{BASE_FOOTER}}-->", footer_html)
         page_html = page_html.replace("<!--{{CATEGORY_TITLE}}-->", cat_info["label"])
         page_html = page_html.replace("<!--{{CATEGORY_DESCRIPTION}}-->", cat_info["description"])
+        page_html = page_html.replace("<!--{{CATEGORY_LEAD}}-->", cat_lead_html)
         page_html = page_html.replace("<!--{{CATEGORY_ARTICLES}}-->", cards_html)
 
         with open(os.path.join(config.OUTPUT_DIR, cat_info["slug"]), "w", encoding="utf-8") as f:
@@ -829,24 +856,9 @@ def build_site() -> None:
     index_tpl = load_template("index.html")
     ranked_posts = posts[:20]
 
-    # #01 톱기사
+    # #01 톱기사 (가로형 와이드 / 세로형 PC 2단 자동 전환)
     p1 = ranked_posts[0]
-    rank_01_html = f"""
-    <article class="lead-story">
-      <div class="lead-meta-row">
-        <span class="rank-pill">#01 TOP BUZZ</span>
-        <span class="cat-tag">{p1['category_label']} • SCORE {p1.get('buzz_score', 96)}</span>
-        <span class="lead-date">{p1['published_display']}</span>
-      </div>
-      <a href="{p1['slug']}" class="lead-link">
-        <h1 class="lead-title">{p1['title']}</h1>
-        <p class="lead-deck">{p1['subtitle']}</p>
-        <div class="lead-media">
-          <img src="{p1['image_url']}" alt="{p1['title']}" />
-        </div>
-      </a>
-    </article>
-    """
+    rank_01_html = render_lead_story(p1)
 
     # #02 ~ #05 2단 칼럼 랭킹
     rank_02_05_html = "\n".join([
