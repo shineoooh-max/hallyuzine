@@ -692,6 +692,22 @@ def build_site() -> None:
     os.makedirs(config.OUTPUT_DIR, exist_ok=True)
     if os.path.isdir("assets"):
         shutil.copytree("assets", os.path.join(config.OUTPUT_DIR, "assets"), dirs_exist_ok=True)
+        fav_src = os.path.join("assets", "favicon.png")
+        if os.path.exists(fav_src):
+            ico_dst = os.path.join(config.OUTPUT_DIR, "favicon.ico")
+            try:
+                from PIL import Image
+                with Image.open(fav_src) as im:
+                    im.convert("RGBA").save(ico_dst, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+            except ImportError:
+                # Pillow 미설치 시 PNG 임베드 ICO 생성 + 루트 favicon.png 폴백 복사
+                shutil.copyfile(fav_src, os.path.join(config.OUTPUT_DIR, "favicon.png"))
+                with open(fav_src, "rb") as f_in:
+                    png_bytes = f_in.read()
+                ico_header = b"\x00\x00\x01\x00\x01\x00"
+                ico_entry = bytes([0, 0, 0, 0, 1, 0, 32, 0]) + len(png_bytes).to_bytes(4, "little") + (22).to_bytes(4, "little")
+                with open(ico_dst, "wb") as f_out:
+                    f_out.write(ico_header + ico_entry + png_bytes)
 
     if not posts:
         print("[Builder] 발행할 기사가 없어 빌드를 종료합니다.", flush=True)
@@ -746,7 +762,14 @@ def build_site() -> None:
           "image": [{json.dumps(post['image_url'])}],
           "datePublished": "{post['published_iso']}",
           "author": {{"@type": "Organization", "name": "{config.SITE_NAME}"}},
-          "publisher": {{"@type": "Organization", "name": "{config.SITE_NAME}"}}
+          "publisher": {{
+            "@type": "Organization",
+            "name": "{config.SITE_NAME}",
+            "logo": {{
+              "@type": "ImageObject",
+              "url": "{config.SITE_URL}/assets/logo.png"
+            }}
+          }}
         }}
         </script>
         """
