@@ -2,26 +2,6 @@
   {
     "score": 85,
     "category": "kpop",
-    "raw_title": "비주얼·피지컬 합 미쳤다…엑소-카이세훈, 완성형 유닛의 정석 [신곡in가요]",
-    "source_url": "https://www.hankyung.com/article/202612012436H",
-    "source_name": "Korea Economic Daily",
-    "raw_text": "비주얼·피지컬 합 미쳤다…엑소-카이세훈, 완성형 유닛의 정석 [신곡in가요]",
-    "entity_keyword": "EXO Kai Sehun",
-    "fact_sheet": [
-      "EXO members Kai and Sehun have debuted a new unit release, highlighting their visual and performance synergy.",
-      "The project features EXO's Kai and Sehun, two of the group's prominent performers.",
-      "Global 10-30 K-Pop fans and EXO-Ls are excited for this new sub-unit music release and performance."
-    ],
-    "image_url": "https://img.hankyung.com/photo/202612/01.46603807.1.png",
-    "image_urls": [
-      "https://img.hankyung.com/photo/202612/01.46603807.1.png",
-      "https://img.hankyung.com/photo/202612/01.46603808.1.png"
-    ],
-    "collected_at": "2026-12-01T20:41:18.514787+09:00"
-  },
-  {
-    "score": 85,
-    "category": "kpop",
     "raw_title": "Seventeen's Hoshi discharged from military due to injury",
     "source_url": "https://www.koreatimes.co.kr/entertainment/k-pop/20261201/seventeens-hoshi-discharged-from-military-due-to-injury?utm_source=rss",
     "source_name": "The Korea Times",
@@ -77,5 +57,24 @@
       "https://newsimg.koreatimes.co.kr/2026/11/30/81540037-289d-4a32-bd1d-53c8418aff3a.jpg?w=728"
     ],
     "collected_at": "2026-12-01T09:17:28.454778+09:00"
+  },
+  {
+    "score": 75,
+    "category": "ott",
+    "raw_title": "'Possible Love' wins best int'l feature, screenplay at Gotham Awards",
+    "source_url": "https://www.koreatimes.co.kr/entertainment/films/20261201/possible-love-wins-best-intl-feature-screenplay-at-gotham-awards?utm_source=rss",
+    "source_name": "The Korea Times",
+    "raw_text": "'Possible Love' wins best int'l feature, screenplay at Gotham Awards\nKorean auteur Lee Chang-dong's \"Possible Love\" has won Best International Feature and Best Original Screenplay at the Gotham Film Awards, a major U.S. film festival dedicated to independent films. The film clinched the prizes at the 36th Gotham Film Awards held in New York City on Monday (U.S. time). It tied with Marie-Clementine Dusabejambo's \"Ben'Imana\" in the best international feature category. \"Possible Love\" had been nominated in three categories at this year's awards, including for Jeon Do-yeon's performance in the Outstanding Lead Performance category. The film follows laid-off factory worker Ho-seok (Sul Kyung-gu) and his wife, Mi-ok (Jeon Do-yeon), whose lives become intertwined with documentary producer Ye-ji (Cho Yeo-jeong) and her wealthy husband, Sang-woo (Zo In-sung). In his acceptance speech, Lee said he did not expect two wins and thanked each of the lead actors for their performances, as well as the laid-off workers and their families who shared their stories with him for the film. \"Above all, I want to thank the laid-off workers and their family members who have volunta",
+    "entity_keyword": "Possible Love",
+    "fact_sheet": [
+      "Korean film 'Possible Love' won Best International Feature (tying with 'Ben'Imana') and Best Original Screenplay at the 36th Gotham Film Awards in New York City.",
+      "Directed by acclaimed auteur Lee Chang-dong, the film stars Jeon Do-yeon, Sul Kyung-gu, Cho Yeo-jeong, and Zo In-sung.",
+      "The double win at a major U.S. independent film awards ceremony marks a significant milestone for Korean cinema's global recognition."
+    ],
+    "image_url": "https://newsimg.koreatimes.co.kr/2026/12/01/042c5fba-6996-462e-aedd-41621eed136b.jpg",
+    "image_urls": [
+      "https://newsimg.koreatimes.co.kr/2026/12/01/042c5fba-6996-462e-aedd-41621eed136b.jpg"
+    ],
+    "collected_at": "2026-12-01T23:38:13.843909+09:00"
   }
 ]
