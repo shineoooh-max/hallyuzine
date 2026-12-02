@@ -2,6 +2,25 @@
   {
     "score": 82,
     "category": "kpop",
+    "raw_title": "이브, 전 세계 30개 도시 물들였다…서울서 투어 피날레",
+    "source_url": "https://www.hankyung.com/article/202612012830H",
+    "source_name": "Korea Economic Daily",
+    "raw_text": "이브, 전 세계 30개 도시 물들였다…서울서 투어 피날레",
+    "entity_keyword": "Yves",
+    "fact_sheet": [
+      "Fact 1: K-pop soloist Yves concluded her 30-city world tour with a finale concert in Seoul.",
+      "Fact 2: The tour was headlined by Yves, former member of the globally popular girl group LOONA.",
+      "Fact 3: International Gen-Z and Millennial K-pop fans are celebrating the milestone of her extensive 30-city global run."
+    ],
+    "image_url": "https://img.hankyung.com/photo/202612/01.46603861.1.jpg",
+    "image_urls": [
+      "https://img.hankyung.com/photo/202612/01.46603861.1.jpg"
+    ],
+    "collected_at": "2026-12-02T20:44:23.445298+09:00"
+  },
+  {
+    "score": 82,
+    "category": "kpop",
     "raw_title": "Female artists dominate YouTube Korea's 2026 year-end music charts",
     "source_url": "https://www.koreatimes.co.kr/entertainment/20261202/female-artists-dominate-youtube-koreas-2026-year-end-music-charts?utm_source=rss",
     "source_name": "The Korea Times",
@@ -55,24 +74,5 @@
       "https://newsimg.koreatimes.co.kr/2026/12/02/8c359b0c-4997-4c88-9f23-8ce37bd7997c.jpg"
     ],
     "collected_at": "2026-12-02T10:06:11.298914+09:00"
-  },
-  {
-    "score": 82,
-    "category": "kpop",
-    "raw_title": "TREASURE finally gets recognition they deserve",
-    "source_url": "https://www.koreatimes.co.kr/entertainment/20261202/treasure-finally-gets-recognition-they-deserve?utm_source=rss",
-    "source_name": "The Korea Times",
-    "raw_text": "TREASURE finally gets recognition they deserve\nAlthough the group has already established a solid foothold overseas, performing large-scale tours, Korean audiences are only now beginning to discover the appeal of TREASURE. TREASURE took the stage at the 2026 MAMA Awards, held Nov. 20 at Kyocera Dome Osaka in Japan. Armed with handheld microphones, the members drew an enthusiastic response with their powerful vocals and explosive energy, filling the massive venue with sound. They also demonstrated a seasoned stage presence, engaging with the audience and building excitement rather than simply delivering a choreographed performance. The energy extended beyond the venue and onto social media. Comments flooded online communities praising the group: “TREASURE never disappoints,” “As expected of YG” and “It felt like their solo concert.” Member Haruto also drew positive reactions when he tapped his microphone midway through the performance to demonstrate that he was singing live, with fans saying the gesture reflected his confidence in his vocal abilities. This was not the first time TREASURE's performances made headlines this",
-    "entity_keyword": "TREASURE",
-    "fact_sheet": [
-      "TREASURE performed at the 2026 MAMA Awards on Nov. 20 at Kyocera Dome Osaka in Japan.",
-      "The YG Entertainment boy group delivered live vocals with handheld microphones, with member Haruto drawing praise for tapping his mic mid-performance to prove he was singing live.",
-      "The high-energy, concert-like stage presence sparked widespread praise across social media from global fans."
-    ],
-    "image_url": "https://newsimg.koreatimes.co.kr/2026/12/01/9bdfb4b1-e743-4bf8-b5cb-c7a6ffbbaf17.jpg",
-    "image_urls": [
-      "https://newsimg.koreatimes.co.kr/2026/12/01/9bdfb4b1-e743-4bf8-b5cb-c7a6ffbbaf17.jpg"
-    ],
-    "collected_at": "2026-12-02T03:22:18.832721+09:00"
   }
 ]
