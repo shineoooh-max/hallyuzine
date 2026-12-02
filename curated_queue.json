@@ -2,25 +2,6 @@
   {
     "score": 82,
     "category": "kpop",
-    "raw_title": "이브, 전 세계 30개 도시 물들였다…서울서 투어 피날레",
-    "source_url": "https://www.hankyung.com/article/202612012830H",
-    "source_name": "Korea Economic Daily",
-    "raw_text": "이브, 전 세계 30개 도시 물들였다…서울서 투어 피날레",
-    "entity_keyword": "Yves",
-    "fact_sheet": [
-      "Fact 1: K-pop soloist Yves concluded her 30-city world tour with a finale concert in Seoul.",
-      "Fact 2: The tour was headlined by Yves, former member of the globally popular girl group LOONA.",
-      "Fact 3: International Gen-Z and Millennial K-pop fans are celebrating the milestone of her extensive 30-city global run."
-    ],
-    "image_url": "https://img.hankyung.com/photo/202612/01.46603861.1.jpg",
-    "image_urls": [
-      "https://img.hankyung.com/photo/202612/01.46603861.1.jpg"
-    ],
-    "collected_at": "2026-12-02T20:44:23.445298+09:00"
-  },
-  {
-    "score": 82,
-    "category": "kpop",
     "raw_title": "Female artists dominate YouTube Korea's 2026 year-end music charts",
     "source_url": "https://www.koreatimes.co.kr/entertainment/20261202/female-artists-dominate-youtube-koreas-2026-year-end-music-charts?utm_source=rss",
     "source_name": "The Korea Times",
@@ -74,5 +55,25 @@
       "https://newsimg.koreatimes.co.kr/2026/12/02/8c359b0c-4997-4c88-9f23-8ce37bd7997c.jpg"
     ],
     "collected_at": "2026-12-02T10:06:11.298914+09:00"
+  },
+  {
+    "score": 78,
+    "category": "ott",
+    "raw_title": "Korea's struggle for independence in tvN drama lingers with overseas viewers",
+    "source_url": "https://www.koreatimes.co.kr/entertainment/20261202/koreas-struggle-for-independence-in-tvn-drama-lingers-with-overseas-viewers?utm_source=rss",
+    "source_name": "The Korea Times",
+    "raw_text": "Korea's struggle for independence in tvN drama lingers with overseas viewers\nAlthough tvN's drama “100 Days of Deception” ended its run on Sunday, its emotional impact appears to linger among international viewers. Social media has been flooded with reactions from viewers saying the series has sparked a newfound interest in Korea's history of struggle for independence. A review of social media posts on Wednesday shows that overseas audiences have gone beyond simply enjoying the series, drawing parallels between Korea's modern history and the experiences of their own countries. An Arabic-speaking viewer shared a scene from the finale in which protagonist Lee Ga-kyung (Kim You-jung) shouts “Long Live Korean Independence!” and wrote, “I have absolutely no connection to Korea, but the pride I felt watching this scene is beyond words. I cannot even imagine how Koreans must have felt.” Reactions from fans of K-pop group BTS have also drawn attention. Some said watching the drama helped them understand the significance of the success of BTS' fifth full-length album, “ARIRANG,” released this year. One international fan wrote, “Only after watching this dr",
+    "entity_keyword": "100 Days of Deception Kim You-jung",
+    "fact_sheet": [
+      "Fact 1: tvN drama '100 Days of Deception' recently concluded its run on Sunday, sparking widespread international social media reactions.",
+      "Fact 2: Starring Kim You-jung as protagonist Lee Ga-kyung, the series highlights Korea's history of struggle for independence.",
+      "Fact 3: Global viewers and BTS fans are resonating with the drama's emotional finale, connecting its themes to their own cultures and BTS's fifth full-length album 'ARIRANG'."
+    ],
+    "image_url": "https://newsimg.koreatimes.co.kr/2026/12/02/dc7f874c-0c35-4856-9839-b4ccd4ce2691.jpg",
+    "image_urls": [
+      "https://newsimg.koreatimes.co.kr/2026/12/02/dc7f874c-0c35-4856-9839-b4ccd4ce2691.jpg",
+      "https://newsimg.koreatimes.co.kr/2026/12/02/f8f2a814-e1ce-4b27-8ef8-192ca0526b30.jpg?w=728"
+    ],
+    "collected_at": "2026-12-02T23:49:19.436015+09:00"
   }
 ]
