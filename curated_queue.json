@@ -1,6 +1,25 @@
 [
   {
     "score": 82,
+    "category": "ott",
+    "raw_title": "'Possible Love' wins 2 New York Film Critics Circle awards",
+    "source_url": "https://www.koreatimes.co.kr/entertainment/20261202/possible-love-wins-2-new-york-film-critics-circle-awards?utm_source=rss",
+    "source_name": "The Korea Times",
+    "raw_text": "'Possible Love' wins 2 New York Film Critics Circle awards\nThe Korean film \"Possible Love\" has won two awards from the New York Film Critics Circle (NYFCC), including Best Actress for Jeon Do-yeon. Director Lee Chang-dong and screenwriter Oh Jung-mi shared Best Screenplay, the organization announced on its website Tuesday (U.S. time). \"Possible Love\" is Lee's first feature since his critically acclaimed 2018 film \"Burning\" and his first collaboration with Netflix. Starring Jeon, Sul Kyung-gu, Cho Yeo-jeong and Zo In-sung, \"Possible Love\" follows the intertwined lives of a laid-off worker and his wife, and a documentary maker and her affluent husband. The film won the Silver Lion Grand Jury Prize at this year's Venice International Film Festival. It has also been selected as South Korea's entry in the international feature film category for next year's Academy Awards. The NYFCC honors came one day after \"Possible Love\" won Best International Feature and Best Original Screenplay at the Gotham Awards, a major U.S. awards ceremony dedicated to independent films. The documentary \"You Can See Everything,\" about Elizabeth Holmes, the disgraced founder o",
+    "entity_keyword": "Possible Love",
+    "fact_sheet": [
+      "Fact 1: Korean Netflix film 'Possible Love' won Best Actress and Best Screenplay at the New York Film Critics Circle (NYFCC) awards, following wins at the Gotham Awards and Venice Film Festival.",
+      "Fact 2: Directed by Lee Chang-dong ('Burning') and co-written with Oh Jung-mi, the film stars Jeon Do-yeon, Sul Kyung-gu, Cho Yeo-jeong, and Zo In-sung.",
+      "Fact 3: Selected as South Korea's official entry for next year's Academy Awards, the Netflix collaboration is generating major global awards-season buzz."
+    ],
+    "image_url": "https://newsimg.koreatimes.co.kr/2026/12/02/8c359b0c-4997-4c88-9f23-8ce37bd7997c.jpg",
+    "image_urls": [
+      "https://newsimg.koreatimes.co.kr/2026/12/02/8c359b0c-4997-4c88-9f23-8ce37bd7997c.jpg"
+    ],
+    "collected_at": "2026-12-02T10:06:11.298914+09:00"
+  },
+  {
+    "score": 82,
     "category": "kpop",
     "raw_title": "TREASURE finally gets recognition they deserve",
     "source_url": "https://www.koreatimes.co.kr/entertainment/20261202/treasure-finally-gets-recognition-they-deserve?utm_source=rss",
@@ -58,26 +77,5 @@
       "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85"
     ],
     "collected_at": "2026-12-01T20:41:18.514787+09:00"
-  },
-  {
-    "score": 82,
-    "category": "kpop",
-    "raw_title": "AI-voiced song beats TXT, ILLIT to top local music show, reigniting debate",
-    "source_url": "https://www.koreatimes.co.kr/entertainment/k-pop/20261201/ai-voiced-song-beats-txt-illit-to-top-local-music-show-reigniting-debate?utm_source=rss",
-    "source_name": "The Korea Times",
-    "raw_text": "AI-voiced song beats TXT, ILLIT to top local music show, reigniting debate\nKorea's music industry is grappling with an unprecedented upset after an artificial intelligence (AI)-voiced song beat new releases from K-pop heavyweights TOMORROW X TOGETHER (TXT) and ILLIT to win first place on SBS' \"Inkigayo\" on Sunday, the first time a track made with AI has topped a local TV music show. Earlier this month, \"The Adult I Dreamed Of\" became the first AI-assisted song to top Melon's Top 100. Its win on a music show, long a key measure of success for K-pop acts, has now left artists and fans questioning whether songs without a human singer should be judged by the same standards. \"Inkigayo\" is a weekly Sunday music program where K-pop acts perform their latest releases. Each episode ends with the announcement of a winner among three nominated songs, ranked by a combined score drawn from digital music, album sales, social media, viewer prevoting, live voting during the broadcast and broadcast airplay. The track, by AI music project MEOMURU, collected 4,997 points, edging out K-pop girl group ILLIT's \"You're Under Arrest\" at 4,834 points and boy band TXT's \"Angel Bite\" at",
-    "entity_keyword": "TOMORROW X TOGETHER ILLIT",
-    "fact_sheet": [
-      "AI music project MEOMURU's 'The Adult I Dreamed Of' won first place on SBS 'Inkigayo' with 4,997 points, becoming the first AI-voiced track to top a Korean TV music show.",
-      "The AI track edged out major K-pop acts ILLIT ('You're Under Arrest', 4,834 points) and TOMORROW X TOGETHER ('Angel Bite'), following its earlier #1 on Melon's Top 100.",
-      "The unprecedented upset has sparked intense debate among global K-pop fans over whether AI-generated songs should compete against human idols on traditional music shows."
-    ],
-    "image_url": "https://newsimg.koreatimes.co.kr/2026/11/30/8b35d969-1fe9-4066-8688-198c7979286d.jpg",
-    "image_urls": [
-      "https://newsimg.koreatimes.co.kr/2026/11/30/8b35d969-1fe9-4066-8688-198c7979286d.jpg",
-      "https://newsimg.koreatimes.co.kr/2026/11/30/b0713fe3-12bb-461e-ab02-fec108bae5c5.png?w=728",
-      "https://newsimg.koreatimes.co.kr/2026/11/30/81540037-289d-4a32-bd1d-53c8418aff3a.jpg?w=728"
-    ],
-    "collected_at": "2026-12-01T09:17:28.454778+09:00"
   }
 ]
