@@ -133,29 +133,51 @@ Note on buzz_score: Rate global K-culture buzz potential as an integer between 8
     return None
 
 
+def get_biweekly_round_key(now_kst: datetime) -> str:
+    """매주 월요일 00:00 KST (R1), 목요일 00:00 KST (R2) 기준 주 2회 라운드 키 생성."""
+    iso_year, iso_week, iso_weekday = now_kst.isocalendar()
+    half = "R1" if iso_weekday <= 3 else "R2"
+    return f"{iso_year}-W{iso_week:02d}-{half}"
+
+
 def update_weekly_debate(client: genai.Client, posts: list[dict], now_kst: datetime) -> dict:
-    iso_year, iso_week, _ = now_kst.isocalendar()
-    week_key = f"{iso_year}-W{iso_week:02d}"
+    round_key = get_biweekly_round_key(now_kst)
+    existing = load_json(config.DEBATE_META_PATH, {})
+    if existing.get("week_key") == round_key and existing.get("option_a_label") and existing.get("option_b_label"):
+        return existing
 
     if not posts:
         return {
-            "week_key": week_key,
-            "question": "Which buzz story is dominating K-Culture right now?",
-            "option_a_label": "K-Pop Comebacks",
-            "option_a_sub": "Chart-topping singles & world tours",
-            "option_a_img": "",
-            "option_a_slug": "music.html",
+            "week_key": round_key,
+            "question": "Who owns the global K-Culture spotlight right now?",
+            "option_a_label": "K-Pop Stadium World Tours",
+            "option_a_sub": "Record-breaking global concert runs",
+            "option_a_img": config.DEFAULT_CATEGORY_IMAGES["kpop"],
+            "option_a_slug": "kpop.html",
             "option_a_pct": 50,
-            "option_b_label": "K-Drama & Film Hits",
-            "option_b_sub": "Global OTT & cinema spotlights",
-            "option_b_img": "",
+            "option_b_label": "Korean Cinema on Global Lists",
+            "option_b_sub": "Acclaimed auteurs & streaming hits",
+            "option_b_img": config.DEFAULT_CATEGORY_IMAGES["ott"],
             "option_b_slug": "ott.html",
             "option_b_pct": 50,
         }
 
-    # BUZZ 점수가 가장 높은 서로 다른 주제의 상위 기사 2건 직접 선정
+    # 최근 3일 내 발행된 서로 다른 화제 기사 2건 우선 선정
+    cutoff = now_kst - timedelta(days=3)
+    recent = []
+    for p in posts:
+        try:
+            dt = datetime.fromisoformat(p.get("published_iso", ""))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=KST)
+            if dt >= cutoff:
+                recent.append(p)
+        except Exception:
+            continue
+    pool = recent if len(recent) >= 2 else posts
+
     ranked = sorted(
-        posts,
+        pool,
         key=lambda p: (int(p.get("buzz_score", 0)), p.get("published_iso", "")),
         reverse=True,
     )
@@ -180,16 +202,60 @@ def update_weekly_debate(client: genai.Client, posts: list[dict], now_kst: datet
                 top_b = cand
                 break
 
+    question = "Who owns the global K-Culture spotlight right now?"
+    opt_a_label = top_a["title"][:48]
+    opt_a_sub = top_a.get("subtitle", "")[:95]
+    opt_b_label = top_b["title"][:48]
+    opt_b_sub = top_b.get("subtitle", "")[:95]
+
+    # 새 라운드 전환 시 Gemini로 구체적 양자택일 대결 질문 + 양쪽 후보 동시 생성
+    if client is not None and config.ITEMS_PER_RUN > 0:
+        prompt = f"""
+Create a sharp, concrete bi-weekly "K-Culture Face-Off" A vs B poll for global English-speaking fans based on these two trending stories:
+Story A: {top_a['title']} — {top_a.get('subtitle', '')}
+Story B: {top_b['title']} — {top_b.get('subtitle', '')}
+
+Return ONLY valid JSON:
+{{
+  "question": "Direct, punchy either/or question (e.g. 'Who owns the global K-Culture spotlight right now?' or 'Which K-Culture moment hit harder this week?')",
+  "option_a_label": "Concrete 4-6 word label naming artist/work/issue for Story A",
+  "option_a_sub": "Crisp 1-line summary for Story A (max 85 chars)",
+  "option_b_label": "Concrete 4-6 word label naming artist/work/issue for Story B",
+  "option_b_sub": "Crisp 1-line summary for Story B (max 85 chars)"
+}}
+"""
+        try:
+            resp = client.models.generate_content(
+                model=config.GEMINI_MODEL,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.6,
+                    thinking_config=types.ThinkingConfig(
+                        thinking_level=types.ThinkingLevel.LOW
+                    ),
+                ),
+            )
+            ai_d = json.loads(resp.text)
+            question = str(ai_d.get("question") or question).strip()
+            opt_a_label = str(ai_d.get("option_a_label") or opt_a_label).strip()
+            opt_a_sub = str(ai_d.get("option_a_sub") or opt_a_sub).strip()
+            opt_b_label = str(ai_d.get("option_b_label") or opt_b_label).strip()
+            opt_b_sub = str(ai_d.get("option_b_sub") or opt_b_sub).strip()
+            print(f"[Face-Off] 새 라운드 생성 완료 ({round_key}): {opt_a_label} vs {opt_b_label}", flush=True)
+        except Exception as e:
+            print(f"[Face-Off] AI 생성 폴백 ({round_key}): {e}", flush=True)
+
     debate = {
-        "week_key": week_key,
-        "question": "Which buzz story is dominating K-Culture right now?",
-        "option_a_label": top_a["title"],
-        "option_a_sub": top_a.get("subtitle", ""),
+        "week_key": round_key,
+        "question": question,
+        "option_a_label": opt_a_label,
+        "option_a_sub": opt_a_sub,
         "option_a_img": top_a["image_url"],
         "option_a_slug": top_a["slug"],
         "option_a_pct": 50,
-        "option_b_label": top_b["title"],
-        "option_b_sub": top_b.get("subtitle", ""),
+        "option_b_label": opt_b_label,
+        "option_b_sub": opt_b_sub,
         "option_b_img": top_b["image_url"],
         "option_b_slug": top_b["slug"],
         "option_b_pct": 50,
@@ -503,25 +569,29 @@ def build_static_pages(issue_date_str: str, current_year: str, og_image: str) ->
 
 
 def render_clash_widget(debate: dict, variant: str = "main") -> str:
-    week_key = debate.get("week_key", "weekly")
-    poll_id = f"weekly-{week_key}"
+    round_key = debate.get("week_key", "2026-W49-R2")
+    poll_id = f"faceoff-{round_key}"
     is_sidebar = variant == "sidebar"
     wrap_cls = "debate-dark-box debate-dark-box--sidebar" if is_sidebar else "debate-dark-box debate-dark-box--main"
+    q_esc = debate["question"].replace('"', "&quot;")
+    a_esc = debate["option_a_label"].replace('"', "&quot;")
+    b_esc = debate["option_b_label"].replace('"', "&quot;")
     return f"""
-    <section class="{wrap_cls} js-live-poll" data-poll-id="{poll_id}" data-poll-type="debate" aria-label="Weekly K-Culture Balance Game">
+    <section class="{wrap_cls} js-live-poll" data-poll-id="{poll_id}" data-poll-type="debate" data-question="{q_esc}" aria-label="K-Culture Face-Off">
       <div class="debate-dark-head">
         <div class="debate-dark-meta">
-          <span class="debate-dark-kicker">WEEKLY K-CULTURE BALANCE GAME</span>
-          <span class="debate-dark-week">{week_key}</span>
+          <span class="debate-dark-kicker">K-CULTURE FACE-OFF</span>
+          <span class="debate-dark-week">{round_key}</span>
         </div>
         <span class="clash-neck-badge js-neck-badge" hidden>NECK AND NECK</span>
       </div>
+      <div class="debate-schedule-note">BI-WEEKLY FACE-OFF &bull; UPDATES MON &amp; THU</div>
       <h2 class="debate-dark-question">{debate['question']}</h2>
       <div class="debate-dark-grid">
         <div class="debate-dark-card-wrap">
-          <button type="button" class="debate-dark-card js-vote-btn" data-choice="A">
+          <button type="button" class="debate-dark-card js-vote-btn" data-choice="A" data-label="{a_esc}">
             <div class="debate-dark-thumb">
-              <img src="{debate['option_a_img']}" alt="{debate['option_a_label']}" loading="lazy" />
+              <img src="{debate['option_a_img']}" alt="{a_esc}" loading="lazy" />
               <span class="debate-dark-badge">PICK A</span>
             </div>
             <div class="debate-dark-info">
@@ -535,9 +605,9 @@ def render_clash_widget(debate: dict, variant: str = "main") -> str:
         </div>
 
         <div class="debate-dark-card-wrap">
-          <button type="button" class="debate-dark-card js-vote-btn" data-choice="B">
+          <button type="button" class="debate-dark-card js-vote-btn" data-choice="B" data-label="{b_esc}">
             <div class="debate-dark-thumb">
-              <img src="{debate['option_b_img']}" alt="{debate['option_b_label']}" loading="lazy" />
+              <img src="{debate['option_b_img']}" alt="{b_esc}" loading="lazy" />
               <span class="debate-dark-badge">PICK B</span>
             </div>
             <div class="debate-dark-info">
@@ -564,22 +634,25 @@ def render_clash_widget(debate: dict, variant: str = "main") -> str:
 def render_article_poll_widget(post: dict) -> str:
     poll = get_post_poll(post)
     poll_id = post["slug"].replace(".html", "")
+    q_esc = poll["question"].replace('"', "&quot;")
+    a_esc = poll["option_a"].replace('"', "&quot;")
+    b_esc = poll["option_b"].replace('"', "&quot;")
     return f"""
-    <section class="article-poll-box js-live-poll" data-poll-id="{poll_id}" data-poll-type="article" aria-label="Live Fandom Poll">
+    <section class="article-poll-box js-live-poll" data-poll-id="{poll_id}" data-poll-type="article" data-question="{q_esc}" aria-label="Live Fandom Poll">
       <div class="article-poll-head">
         <span class="article-poll-kicker">LIVE FANDOM POLL</span>
         <span class="clash-neck-badge js-neck-badge" hidden>NECK AND NECK</span>
       </div>
       <h3 class="article-poll-question">{poll['question']}</h3>
       <div class="article-poll-options">
-        <button type="button" class="poll-choice-btn js-vote-btn" data-choice="A">
+        <button type="button" class="poll-choice-btn js-vote-btn" data-choice="A" data-label="{a_esc}">
           <div class="poll-choice-row">
             <span class="poll-choice-label"><span class="poll-letter">A</span> {poll['option_a']}</span>
             <span class="poll-choice-pct js-pct-a"></span>
           </div>
           <div class="poll-gauge-track"><div class="poll-gauge-fill js-bar-a" style="width: 0%"></div></div>
         </button>
-        <button type="button" class="poll-choice-btn js-vote-btn" data-choice="B">
+        <button type="button" class="poll-choice-btn js-vote-btn" data-choice="B" data-label="{b_esc}">
           <div class="poll-choice-row">
             <span class="poll-choice-label"><span class="poll-letter">B</span> {poll['option_b']}</span>
             <span class="poll-choice-pct js-pct-b"></span>

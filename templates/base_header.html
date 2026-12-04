@@ -438,6 +438,150 @@
       color: rgba(247, 245, 240, 0.6);
     }
 
+    .debate-schedule-note {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(247, 245, 240, 0.58);
+      margin: -0.25rem 0 0.7rem 0;
+    }
+
+    /* 투표 완료 SNS 바이럴 공유 모달 & 토스트 */
+    .hz-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(17, 17, 17, 0.76);
+      padding: 1.25rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hz-modal-backdrop.open {
+      display: flex;
+    }
+
+    .hz-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--paper-bg);
+      color: var(--ink-black);
+      border: var(--border-thick);
+      padding: 1.6rem 1.4rem 1.4rem;
+    }
+
+    .hz-modal-close {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.75rem;
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink-black);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+    }
+
+    .hz-modal-kicker {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 0.45rem;
+    }
+
+    .hz-modal-msg {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      font-weight: 800;
+      line-height: 1.32;
+      margin: 0 0 1.15rem 0;
+    }
+
+    .hz-modal-msg strong {
+      color: var(--accent-red);
+    }
+
+    .hz-sns-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .hz-sns-btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 0.6rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: var(--border-thin);
+      background-color: #FFFFFF;
+      color: var(--ink-black);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .hz-sns-btn:hover {
+      background-color: var(--ink-black);
+      color: #F7F5F0;
+      border-color: var(--ink-black);
+    }
+
+    .hz-copy-btn {
+      appearance: none;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background-color: var(--accent-red);
+      color: #F7F5F0;
+      border: 1px solid var(--accent-red);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .hz-copy-btn:hover {
+      background-color: #A00D25;
+    }
+
+    .hz-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%) translateY(16px);
+      background-color: #111111;
+      color: #F7F5F0;
+      border: 1px solid rgba(247, 245, 240, 0.35);
+      padding: 0.65rem 1.15rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .hz-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .clash-neck-badge {
       background-color: var(--accent-red);
       color: #F7F5F0;

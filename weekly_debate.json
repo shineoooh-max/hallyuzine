@@ -1,14 +1,14 @@
 {
-  "week_key": "2026-W49",
-  "question": "Which buzz story is dominating K-Culture right now?",
-  "option_a_label": "BTS’s ‘Arirang’ Tour Hits $755.8M, Crashing the All-Time Top 10",
-  "option_a_sub": "In just seven months, the septet’s stadium run has rewritten Boxscore history—and South America just handed them another No. 1.",
+  "week_key": "2026-W49-R2",
+  "question": "Who owns the global K-Culture spotlight right now?",
+  "option_a_label": "BTS's $755.8M 'Arirang' Tour",
+  "option_a_sub": "Crashing the all-time global concert top 10 with record stadium demand.",
   "option_a_img": "https://newsimg.koreatimes.co.kr/2026/12/04/10efa87b-5dd8-4a87-b6b9-2c9ffbeba279.jpg",
   "option_a_slug": "20261204-btss-arirang-tour-hits-7558m-crashing-the-all-time-top-10.html",
   "option_a_pct": 50,
-  "option_b_label": "Sol Kyung-gu and Jeon Do-yeon Sweep Top Acting Honors at Blue Dragon Film Awards",
-  "option_b_sub": "Two titans of Korean cinema triumph for 'Possible Love,' reaffirming their enduring global stature at South Korea's premier film ceremony.",
-  "option_b_img": "https://img.hankyung.com/photo/202611/ZN.46544168.1.jpg",
-  "option_b_slug": "20261126-sol-kyung-gu-and-jeon-do-yeon-sweep-top-acting-honors-at-blue-dra.html",
+  "option_b_label": "Lee Chang-dong's 'Possible Love'",
+  "option_b_sub": "Landing on the U.S. National Board of Review Top 5 international films.",
+  "option_b_img": "https://newsimg.koreatimes.co.kr/2026/12/03/70dc824c-89dd-40af-83a9-dd5234673050.jpg",
+  "option_b_slug": "20261203-lee-chang-dongs-possible-love-lands-on-us-national-board-of-revie.html",
   "option_b_pct": 50
 }

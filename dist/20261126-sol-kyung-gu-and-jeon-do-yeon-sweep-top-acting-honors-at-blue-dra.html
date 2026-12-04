@@ -458,6 +458,150 @@
       color: rgba(247, 245, 240, 0.6);
     }
 
+    .debate-schedule-note {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(247, 245, 240, 0.58);
+      margin: -0.25rem 0 0.7rem 0;
+    }
+
+    /* 투표 완료 SNS 바이럴 공유 모달 & 토스트 */
+    .hz-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(17, 17, 17, 0.76);
+      padding: 1.25rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hz-modal-backdrop.open {
+      display: flex;
+    }
+
+    .hz-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--paper-bg);
+      color: var(--ink-black);
+      border: var(--border-thick);
+      padding: 1.6rem 1.4rem 1.4rem;
+    }
+
+    .hz-modal-close {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.75rem;
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink-black);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+    }
+
+    .hz-modal-kicker {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 0.45rem;
+    }
+
+    .hz-modal-msg {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      font-weight: 800;
+      line-height: 1.32;
+      margin: 0 0 1.15rem 0;
+    }
+
+    .hz-modal-msg strong {
+      color: var(--accent-red);
+    }
+
+    .hz-sns-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .hz-sns-btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 0.6rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: var(--border-thin);
+      background-color: #FFFFFF;
+      color: var(--ink-black);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .hz-sns-btn:hover {
+      background-color: var(--ink-black);
+      color: #F7F5F0;
+      border-color: var(--ink-black);
+    }
+
+    .hz-copy-btn {
+      appearance: none;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background-color: var(--accent-red);
+      color: #F7F5F0;
+      border: 1px solid var(--accent-red);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .hz-copy-btn:hover {
+      background-color: #A00D25;
+    }
+
+    .hz-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%) translateY(16px);
+      background-color: #111111;
+      color: #F7F5F0;
+      border: 1px solid rgba(247, 245, 240, 0.35);
+      padding: 0.65rem 1.15rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .hz-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .clash-neck-badge {
       background-color: var(--accent-red);
       color: #F7F5F0;
@@ -1343,21 +1487,21 @@
       
 
       
-    <section class="article-poll-box js-live-poll" data-poll-id="20261126-sol-kyung-gu-and-jeon-do-yeon-sweep-top-acting-honors-at-blue-dra" data-poll-type="article" aria-label="Live Fandom Poll">
+    <section class="article-poll-box js-live-poll" data-poll-id="20261126-sol-kyung-gu-and-jeon-do-yeon-sweep-top-acting-honors-at-blue-dra" data-poll-type="article" data-question="Is this Korean screen release joining your weekend watchlist?" aria-label="Live Fandom Poll">
       <div class="article-poll-head">
         <span class="article-poll-kicker">LIVE FANDOM POLL</span>
         <span class="clash-neck-badge js-neck-badge" hidden>NECK AND NECK</span>
       </div>
       <h3 class="article-poll-question">Is this Korean screen release joining your weekend watchlist?</h3>
       <div class="article-poll-options">
-        <button type="button" class="poll-choice-btn js-vote-btn" data-choice="A">
+        <button type="button" class="poll-choice-btn js-vote-btn" data-choice="A" data-label="Day-One Binge Watch">
           <div class="poll-choice-row">
             <span class="poll-choice-label"><span class="poll-letter">A</span> Day-One Binge Watch</span>
             <span class="poll-choice-pct js-pct-a"></span>
           </div>
           <div class="poll-gauge-track"><div class="poll-gauge-fill js-bar-a" style="width: 0%"></div></div>
         </button>
-        <button type="button" class="poll-choice-btn js-vote-btn" data-choice="B">
+        <button type="button" class="poll-choice-btn js-vote-btn" data-choice="B" data-label="Waiting For Reviews">
           <div class="poll-choice-row">
             <span class="poll-choice-label"><span class="poll-letter">B</span> Waiting For Reviews</span>
             <span class="poll-choice-pct js-pct-b"></span>
@@ -1395,25 +1539,26 @@
     <aside class="article-sidebar">
       <div class="sidebar-sticky">
         
-    <section class="debate-dark-box debate-dark-box--sidebar js-live-poll" data-poll-id="weekly-2026-W49" data-poll-type="debate" aria-label="Weekly K-Culture Balance Game">
+    <section class="debate-dark-box debate-dark-box--sidebar js-live-poll" data-poll-id="faceoff-2026-W49-R2" data-poll-type="debate" data-question="Who owns the global K-Culture spotlight right now?" aria-label="K-Culture Face-Off">
       <div class="debate-dark-head">
         <div class="debate-dark-meta">
-          <span class="debate-dark-kicker">WEEKLY K-CULTURE BALANCE GAME</span>
-          <span class="debate-dark-week">2026-W49</span>
+          <span class="debate-dark-kicker">K-CULTURE FACE-OFF</span>
+          <span class="debate-dark-week">2026-W49-R2</span>
         </div>
         <span class="clash-neck-badge js-neck-badge" hidden>NECK AND NECK</span>
       </div>
-      <h2 class="debate-dark-question">Which buzz story is dominating K-Culture right now?</h2>
+      <div class="debate-schedule-note">BI-WEEKLY FACE-OFF &bull; UPDATES MON &amp; THU</div>
+      <h2 class="debate-dark-question">Who owns the global K-Culture spotlight right now?</h2>
       <div class="debate-dark-grid">
         <div class="debate-dark-card-wrap">
-          <button type="button" class="debate-dark-card js-vote-btn" data-choice="A">
+          <button type="button" class="debate-dark-card js-vote-btn" data-choice="A" data-label="BTS's $755.8M 'Arirang' Tour">
             <div class="debate-dark-thumb">
-              <img src="https://newsimg.koreatimes.co.kr/2026/12/04/10efa87b-5dd8-4a87-b6b9-2c9ffbeba279.jpg" alt="BTS’s ‘Arirang’ Tour Hits $755.8M, Crashing the All-Time Top 10" loading="lazy" />
+              <img src="https://newsimg.koreatimes.co.kr/2026/12/04/10efa87b-5dd8-4a87-b6b9-2c9ffbeba279.jpg" alt="BTS's $755.8M 'Arirang' Tour" loading="lazy" />
               <span class="debate-dark-badge">PICK A</span>
             </div>
             <div class="debate-dark-info">
-              <div class="debate-dark-title">BTS’s ‘Arirang’ Tour Hits $755.8M, Crashing the All-Time Top 10</div>
-              <div class="debate-dark-sub">In just seven months, the septet’s stadium run has rewritten Boxscore history—and South America just handed them another No. 1.</div>
+              <div class="debate-dark-title">BTS's $755.8M 'Arirang' Tour</div>
+              <div class="debate-dark-sub">Crashing the all-time global concert top 10 with record stadium demand.</div>
               <div class="debate-dark-bar-track"><div class="debate-dark-bar-fill js-bar-a" style="width: 50%"></div></div>
               <div class="debate-dark-pct js-pct-a">50%</div>
             </div>
@@ -1422,19 +1567,19 @@
         </div>
 
         <div class="debate-dark-card-wrap">
-          <button type="button" class="debate-dark-card js-vote-btn" data-choice="B">
+          <button type="button" class="debate-dark-card js-vote-btn" data-choice="B" data-label="Lee Chang-dong's 'Possible Love'">
             <div class="debate-dark-thumb">
-              <img src="https://img.hankyung.com/photo/202611/ZN.46544168.1.jpg" alt="Sol Kyung-gu and Jeon Do-yeon Sweep Top Acting Honors at Blue Dragon Film Awards" loading="lazy" />
+              <img src="https://newsimg.koreatimes.co.kr/2026/12/03/70dc824c-89dd-40af-83a9-dd5234673050.jpg" alt="Lee Chang-dong's 'Possible Love'" loading="lazy" />
               <span class="debate-dark-badge">PICK B</span>
             </div>
             <div class="debate-dark-info">
-              <div class="debate-dark-title">Sol Kyung-gu and Jeon Do-yeon Sweep Top Acting Honors at Blue Dragon Film Awards</div>
-              <div class="debate-dark-sub">Two titans of Korean cinema triumph for 'Possible Love,' reaffirming their enduring global stature at South Korea's premier film ceremony.</div>
+              <div class="debate-dark-title">Lee Chang-dong's 'Possible Love'</div>
+              <div class="debate-dark-sub">Landing on the U.S. National Board of Review Top 5 international films.</div>
               <div class="debate-dark-bar-track"><div class="debate-dark-bar-fill js-bar-b" style="width: 50%"></div></div>
               <div class="debate-dark-pct js-pct-b">50%</div>
             </div>
           </button>
-          <a href="20261126-sol-kyung-gu-and-jeon-do-yeon-sweep-top-acting-honors-at-blue-dra.html" class="debate-read-link">Read Story &rarr;</a>
+          <a href="20261203-lee-chang-dongs-possible-love-lands-on-us-national-board-of-revie.html" class="debate-read-link">Read Story &rarr;</a>
         </div>
       </div>
       <div class="debate-dark-foot">
@@ -1562,6 +1707,24 @@
       </div>
     </div>
   </footer>
+
+  <!-- 투표 완료 SNS 바이럴 공유 모달 -->
+  <div id="hzShareModal" class="hz-modal-backdrop" role="dialog" aria-modal="true" aria-label="Share your vote">
+    <div class="hz-modal-card">
+      <button type="button" id="hzModalClose" class="hz-modal-close" aria-label="Close">&times;</button>
+      <div class="hz-modal-kicker">VOTE RECORDED • SHARE &amp; CHALLENGE</div>
+      <p class="hz-modal-msg">You voted for <strong id="hzModalPick"></strong>! Challenge global fans to beat your pick.</p>
+      <div class="hz-sns-grid">
+        <button type="button" class="hz-sns-btn" id="hzShareX">X (Twitter)</button>
+        <button type="button" class="hz-sns-btn" id="hzShareThreads">Threads</button>
+        <button type="button" class="hz-sns-btn" id="hzShareIg">Instagram</button>
+        <button type="button" class="hz-sns-btn" id="hzShareDiscord">Discord</button>
+      </div>
+      <button type="button" class="hz-copy-btn" id="hzModalCopyLink">Copy Link</button>
+    </div>
+  </div>
+  <div id="hzToast" class="hz-toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
       // 톱기사(#01 TOP BUZZ) 세로형 이미지 자동 감지 -> .is-portrait 클래스 부여
@@ -1596,6 +1759,105 @@
 
       const clientId = getClientId();
       const isBoostParam = new URLSearchParams(window.location.search).get('boost') === '1';
+
+      // SNS 바이럴 공유 모달 제어
+      const shareModal = document.getElementById('hzShareModal');
+      const modalPickEl = document.getElementById('hzModalPick');
+      const modalCloseBtn = document.getElementById('hzModalClose');
+      const toastEl = document.getElementById('hzToast');
+      const copyLinkBtn = document.getElementById('hzModalCopyLink');
+      let currentShareCtx = { question: 'K-Culture Face-Off', pick: 'My Pick', url: 'https://hallyuzine.com' };
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        ta.remove();
+        return true;
+      }
+
+      function openShareModal(question, pickLabel) {
+        currentShareCtx = {
+          question: question || 'K-Culture Face-Off',
+          pick: pickLabel || 'My Pick',
+          url: 'https://hallyuzine.com'
+        };
+        if (modalPickEl) modalPickEl.textContent = currentShareCtx.pick;
+        if (copyLinkBtn) copyLinkBtn.textContent = 'Copy Link';
+        if (shareModal) shareModal.classList.add('open');
+      }
+
+      if (modalCloseBtn && shareModal) {
+        modalCloseBtn.addEventListener('click', () => shareModal.classList.remove('open'));
+        shareModal.addEventListener('click', (e) => {
+          if (e.target === shareModal) shareModal.classList.remove('open');
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') shareModal.classList.remove('open');
+        });
+      }
+
+      const btnX = document.getElementById('hzShareX');
+      if (btnX) {
+        btnX.addEventListener('click', () => {
+          const text = `${currentShareCtx.question}\nI voted for "${currentShareCtx.pick}" on HALLYUZINE! ${currentShareCtx.url}`;
+          window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      const btnThreads = document.getElementById('hzShareThreads');
+      if (btnThreads) {
+        btnThreads.addEventListener('click', () => {
+          const text = `${currentShareCtx.question} — I voted for "${currentShareCtx.pick}" on HALLYUZINE! ${currentShareCtx.url}`;
+          window.open(`https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      const btnIg = document.getElementById('hzShareIg');
+      if (btnIg) {
+        btnIg.addEventListener('click', async () => {
+          const text = `${currentShareCtx.question} — I voted for "${currentShareCtx.pick}"! Vote now: ${currentShareCtx.url}`;
+          await copyText(text);
+          showToast('Copied! Paste it into your Instagram Story or Bio.');
+          window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      const btnDiscord = document.getElementById('hzShareDiscord');
+      if (btnDiscord) {
+        btnDiscord.addEventListener('click', async () => {
+          const text = `**${currentShareCtx.question}**\nI voted for **${currentShareCtx.pick}** on HALLYUZINE! Beat my pick: ${currentShareCtx.url}`;
+          await copyText(text);
+          showToast('Copied for Discord! Paste it into your server.');
+        });
+      }
+
+      if (copyLinkBtn) {
+        copyLinkBtn.addEventListener('click', async () => {
+          await copyText(currentShareCtx.url);
+          copyLinkBtn.textContent = 'Copied!';
+          setTimeout(() => { copyLinkBtn.textContent = 'Copy Link'; }, 2000);
+        });
+      }
 
       // 줄별 순차 형광펜 애니메이션 (getClientRects + 화면 중앙 트리거 + 리사이즈 재계산)
       const articleBody = document.querySelector('.article-body');
@@ -1727,6 +1989,8 @@
         el.querySelectorAll('.js-vote-btn').forEach(btn => {
           btn.addEventListener('click', async () => {
             const choice = btn.dataset.choice;
+            const pickLabel = btn.dataset.label || (choice === 'A' ? 'Option A' : 'Option B');
+            const question = el.dataset.question || 'K-Culture Face-Off';
             try {
               const res = await fetch('/api/vote', {
                 method: 'POST',
@@ -1753,6 +2017,7 @@
                 boosted: isBoostParam,
               });
             }
+            openShareModal(question, pickLabel);
           });
         });
 

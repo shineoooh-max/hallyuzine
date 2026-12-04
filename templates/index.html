@@ -388,19 +388,63 @@
     background-color: var(--accent-red);
     border-color: var(--accent-red);
   }
+  /* 데스크탑 60:40 2단 그리드 (1024px 이상) */
+  .main-editorial-grid {
+    display: block;
+    border-bottom: var(--border-thick);
+  }
+
+  .main-right-col {
+    padding: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .main-editorial-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      align-items: start;
+    }
+
+    .main-left-col {
+      border-right: var(--border-thin);
+      min-width: 0;
+    }
+
+    .main-left-col .sub-rank-grid {
+      border-bottom: none;
+    }
+
+    .main-right-col {
+      position: sticky;
+      top: 3.5rem;
+      padding: 1.25rem;
+      background-color: var(--paper-bg);
+      min-width: 0;
+    }
+
+    .main-right-col .debate-dark-box {
+      border: var(--border-thick);
+      padding: 1.25rem;
+    }
+  }
 </style>
 
 <main class="container">
-  <!-- #01 톱기사 -->
-  <!--{{RANK_01_LEAD}}-->
+  <div class="main-editorial-grid">
+    <!-- 좌측 60%: 톱기사 #01 + #02 ~ #05 서브 기사 -->
+    <div class="main-left-col">
+      <!--{{RANK_01_LEAD}}-->
 
-  <!-- #02 ~ #05 2단 칼럼 랭킹 -->
-  <section class="sub-rank-grid" aria-label="Top 2 to 5 Stories">
-    <!--{{RANK_02_05_GRID}}-->
-  </section>
+      <section class="sub-rank-grid" aria-label="Top 2 to 5 Stories">
+        <!--{{RANK_02_05_GRID}}-->
+      </section>
+    </div>
 
-  <!-- 주간 밸런스 게임 (딥 블랙 박스) -->
-  <!--{{WEEKLY_DEBATE_BOX}}-->
+    <!-- 우측 40%: 리뉴얼된 K-CULTURE FACE-OFF 투표 -->
+    <aside class="main-right-col" aria-label="K-Culture Face-Off">
+      <!--{{WEEKLY_DEBATE_BOX}}-->
+    </aside>
+  </div>
 
   <!-- #06 ~ #20 랭킹 리스트 -->
   <div class="section-bar">
