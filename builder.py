@@ -993,6 +993,10 @@ def build_site() -> None:
     with open(os.path.join(config.OUTPUT_DIR, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(robots_txt)
 
+    ads_txt = "google.com, pub-4793184080983542, DIRECT, f08c47fec0942fa0\n"
+    with open(os.path.join(config.OUTPUT_DIR, "ads.txt"), "w", encoding="utf-8") as f:
+        f.write(ads_txt)
+
     print(f"[Builder] 빌드 완료! 총 보유 기사 {len(posts)}건 / 신규 생성 {created_count}건", flush=True)
 
 
