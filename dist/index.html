@@ -1429,7 +1429,7 @@
     .main-editorial-grid {
       display: grid;
       grid-template-columns: 3fr 2fr;
-      align-items: start;
+      align-items: stretch;
     }
 
     .main-left-col {
@@ -1442,8 +1442,9 @@
     }
 
     .main-right-col {
-      position: sticky;
-      top: 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
       padding: 1.25rem;
       background-color: var(--paper-bg);
       min-width: 0;
@@ -1452,6 +1453,228 @@
     .main-right-col .debate-dark-box {
       border: var(--border-thick);
       padding: 1.25rem;
+    }
+
+    .sidebar-sticky-slot {
+      position: sticky;
+      top: 3.75rem;
+    }
+  }
+
+  /* 블록 2: 지난 투표 결과 아카이브 (데스크탑 2건 / 모바일 1줄 슬림 배너) */
+  .past-archive-desktop {
+    display: none;
+    border: var(--border-thin);
+    background-color: var(--paper-card);
+    padding: 1.1rem;
+  }
+
+  @media (min-width: 1024px) {
+    .past-archive-desktop {
+      display: block;
+    }
+  }
+
+  .past-archive-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.85rem;
+    border-bottom: var(--border-thin);
+  }
+
+  .past-archive-kicker {
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .past-archive-sub {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .past-round-item {
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.85rem;
+    border-bottom: var(--border-thin);
+  }
+
+  .past-round-item:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .past-round-q {
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 0 0 0.55rem 0;
+  }
+
+  .past-opt-row {
+    margin-bottom: 0.42rem;
+  }
+
+  .past-opt-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .past-opt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin-bottom: 0.22rem;
+  }
+
+  .past-winner-badge {
+    display: inline-block;
+    background-color: var(--accent-red);
+    color: #F7F5F0;
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 0.08rem 0.32rem;
+    margin-left: 0.35rem;
+    vertical-align: middle;
+  }
+
+  .past-bar-track {
+    width: 100%;
+    height: 5px;
+    background-color: rgba(17, 17, 17, 0.12);
+  }
+
+  .past-bar-fill {
+    height: 100%;
+    background-color: var(--ink-black);
+  }
+
+  .past-bar-fill--win {
+    background-color: var(--accent-red);
+  }
+
+  .past-archive-mobile-ticker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    background-color: var(--paper-card);
+    border-bottom: var(--border-thin);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .past-ticker-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (min-width: 1024px) {
+    .past-archive-mobile-ticker {
+      display: none;
+    }
+  }
+
+  /* 블록 3: 하단 Sticky 에디토리얼 커버 카드 / 향후 애드센스 슬롯 */
+  .sidebar-sticky-slot {
+    min-height: 290px;
+  }
+
+  .editorial-cover-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 290px;
+    border: var(--border-thick);
+    background-color: #111111;
+    color: #F7F5F0;
+    overflow: hidden;
+    transition: opacity 0.15s ease;
+  }
+
+  .editorial-cover-card:hover {
+    opacity: 0.94;
+  }
+
+  .editorial-cover-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(247, 245, 240, 0.2);
+  }
+
+  .editorial-cover-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+  }
+
+  .editorial-cover-badge {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    background-color: var(--accent-red);
+    color: #F7F5F0;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.5rem;
+  }
+
+  .editorial-cover-body {
+    padding: 1.05rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .editorial-cover-meta {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #FF4D5A;
+    margin-bottom: 0.4rem;
+  }
+
+  .editorial-cover-title {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.28;
+    margin: 0 0 0.75rem 0;
+  }
+
+  .editorial-cover-cta {
+    margin-top: auto;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #F7F5F0;
+    border-top: 1px solid rgba(247, 245, 240, 0.2);
+    padding-top: 0.65rem;
+  }
+
+  @media (max-width: 1023px) {
+    .sidebar-sticky-slot {
+      padding: 1rem 1.25rem 1.25rem;
     }
   }
 </style>
@@ -1545,8 +1768,8 @@
       </section>
     </div>
 
-    <!-- 우측 40%: 리뉴얼된 K-CULTURE FACE-OFF 투표 -->
-    <aside class="main-right-col" aria-label="K-Culture Face-Off">
+    <!-- 우측 40%: 3단 사이드바 (1. 현재 투표 / 2. 지난 결과 아카이브 / 3. Sticky 커버·광고 슬롯) -->
+    <aside class="main-right-col" aria-label="K-Culture Face-Off & Editorial Sidebar">
       
     <section class="debate-dark-box debate-dark-box--main js-live-poll" data-poll-id="faceoff-2026-W49-R2" data-poll-type="debate" data-question="Who owns the global K-Culture spotlight right now?" aria-label="K-Culture Face-Off">
       <div class="debate-dark-head">
@@ -1599,6 +1822,71 @@
         <button type="button" class="poll-boost-btn js-boost-btn">Copy Share Link (+3 Power Vote)</button>
       </div>
     </section>
+    
+      
+    <section class="past-archive-desktop" aria-label="Past Face-Off Results">
+      <div class="past-archive-head">
+        <span class="past-archive-kicker">PAST FACE-OFF RESULTS</span>
+        <span class="past-archive-sub">ARCHIVE</span>
+      </div>
+      
+        <div class="past-round-item">
+          <div class="past-round-q">Which year-end chart milestone shocked global fans most?</div>
+          <div class="past-opt-row">
+            <div class="past-opt-top">
+              <span>Stray Kids Top Billboard Album Sales<span class="past-winner-badge">WINNER</span></span>
+              <span>58%</span>
+            </div>
+            <div class="past-bar-track"><div class="past-bar-fill past-bar-fill--win" style="width: 58%"></div></div>
+          </div>
+          <div class="past-opt-row">
+            <div class="past-opt-top">
+              <span>ILLIT's YouTube Year-End Dominance</span>
+              <span>42%</span>
+            </div>
+            <div class="past-bar-track"><div class="past-bar-fill " style="width: 42%"></div></div>
+          </div>
+        </div>
+        
+        <div class="past-round-item">
+          <div class="past-round-q">Which Seoul headline defined the weekend conversation?</div>
+          <div class="past-opt-row">
+            <div class="past-opt-top">
+              <span>Blue Dragon Film Awards Acting Sweep<span class="past-winner-badge">WINNER</span></span>
+              <span>54%</span>
+            </div>
+            <div class="past-bar-track"><div class="past-bar-fill past-bar-fill--win" style="width: 54%"></div></div>
+          </div>
+          <div class="past-opt-row">
+            <div class="past-opt-top">
+              <span>Aespa Karina's High-Fashion Bob</span>
+              <span>46%</span>
+            </div>
+            <div class="past-bar-track"><div class="past-bar-fill " style="width: 46%"></div></div>
+          </div>
+        </div>
+        
+    </section>
+    <div class="past-archive-mobile-ticker" aria-label="Last Face-Off Winner">
+      <span class="past-winner-badge" style="margin-left:0;">LAST WINNER</span>
+      <span class="past-ticker-text">Stray Kids Top Billboard Album Sales (58%)</span>
+    </div>
+    
+      
+    <div class="sidebar-sticky-slot">
+      <!-- ADSENSE_SIDEBAR_SLOT -->
+      <a href="20261204-btss-arirang-tour-hits-7558m-crashing-the-all-time-top-10.html" class="editorial-cover-card" aria-label="Editor's Cover Story">
+        <div class="editorial-cover-media">
+          <img src="https://newsimg.koreatimes.co.kr/2026/12/04/10efa87b-5dd8-4a87-b6b9-2c9ffbeba279.jpg" alt="BTS’s ‘Arirang’ Tour Hits $755.8M, Crashing the All-Time Top 10" loading="lazy" />
+          <span class="editorial-cover-badge">EDITOR'S COVER STORY</span>
+        </div>
+        <div class="editorial-cover-body">
+          <div class="editorial-cover-meta">K-POP &bull; BUZZ 98</div>
+          <h3 class="editorial-cover-title">BTS’s ‘Arirang’ Tour Hits $755.8M, Crashing the All-Time Top 10</h3>
+          <div class="editorial-cover-cta">READ COVER STORY &rarr;</div>
+        </div>
+      </a>
+    </div>
     
     </aside>
   </div>

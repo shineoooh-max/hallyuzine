@@ -515,6 +515,95 @@ STATIC_PAGES = [
 ]
 
 
+def render_past_faceoff_archive() -> str:
+    seed_past = [
+        {
+            "round": "2026-W49-R1",
+            "question": "Which year-end chart milestone shocked global fans most?",
+            "opt_a": "Stray Kids Top Billboard Album Sales",
+            "pct_a": 58,
+            "opt_b": "ILLIT's YouTube Year-End Dominance",
+            "pct_b": 42,
+        },
+        {
+            "round": "2026-W48-R2",
+            "question": "Which Seoul headline defined the weekend conversation?",
+            "opt_a": "Blue Dragon Film Awards Acting Sweep",
+            "pct_a": 54,
+            "opt_b": "Aespa Karina's High-Fashion Bob",
+            "pct_b": 46,
+        },
+    ]
+    past_items = load_json("past_debates.json", seed_past)[:2]
+    if not past_items:
+        past_items = seed_past
+
+    blocks = []
+    for item in past_items:
+        a_win = item["pct_a"] >= item["pct_b"]
+        win_a_badge = '<span class="past-winner-badge">WINNER</span>' if a_win else ""
+        win_b_badge = '<span class="past-winner-badge">WINNER</span>' if not a_win else ""
+        blocks.append(f"""
+        <div class="past-round-item">
+          <div class="past-round-q">{item['question']}</div>
+          <div class="past-opt-row">
+            <div class="past-opt-top">
+              <span>{item['opt_a']}{win_a_badge}</span>
+              <span>{item['pct_a']}%</span>
+            </div>
+            <div class="past-bar-track"><div class="past-bar-fill {'past-bar-fill--win' if a_win else ''}" style="width: {item['pct_a']}%"></div></div>
+          </div>
+          <div class="past-opt-row">
+            <div class="past-opt-top">
+              <span>{item['opt_b']}{win_b_badge}</span>
+              <span>{item['pct_b']}%</span>
+            </div>
+            <div class="past-bar-track"><div class="past-bar-fill {'past-bar-fill--win' if not a_win else ''}" style="width: {item['pct_b']}%"></div></div>
+          </div>
+        </div>
+        """)
+
+    latest = past_items[0]
+    top_winner = latest["opt_a"] if latest["pct_a"] >= latest["pct_b"] else latest["opt_b"]
+    top_pct = max(latest["pct_a"], latest["pct_b"])
+
+    return f"""
+    <section class="past-archive-desktop" aria-label="Past Face-Off Results">
+      <div class="past-archive-head">
+        <span class="past-archive-kicker">PAST FACE-OFF RESULTS</span>
+        <span class="past-archive-sub">ARCHIVE</span>
+      </div>
+      {''.join(blocks)}
+    </section>
+    <div class="past-archive-mobile-ticker" aria-label="Last Face-Off Winner">
+      <span class="past-winner-badge" style="margin-left:0;">LAST WINNER</span>
+      <span class="past-ticker-text">{top_winner} ({top_pct}%)</span>
+    </div>
+    """
+
+
+def render_sidebar_editorial_slot(posts: list[dict]) -> str:
+    if not posts:
+        return ""
+    cover = max(posts, key=lambda p: (int(p.get("buzz_score", 0)), p.get("published_iso", "")))
+    return f"""
+    <div class="sidebar-sticky-slot">
+      <!-- ADSENSE_SIDEBAR_SLOT -->
+      <a href="{cover['slug']}" class="editorial-cover-card" aria-label="Editor's Cover Story">
+        <div class="editorial-cover-media">
+          <img src="{cover['image_url']}" alt="{cover['title']}" loading="lazy" />
+          <span class="editorial-cover-badge">EDITOR'S COVER STORY</span>
+        </div>
+        <div class="editorial-cover-body">
+          <div class="editorial-cover-meta">{cover['category_label']} &bull; BUZZ {cover.get('buzz_score', 95)}</div>
+          <h3 class="editorial-cover-title">{cover['title']}</h3>
+          <div class="editorial-cover-cta">READ COVER STORY &rarr;</div>
+        </div>
+      </a>
+    </div>
+    """
+
+
 def render_lead_story(p: dict) -> str:
     return f"""
     <article class="lead-story">
@@ -1029,12 +1118,17 @@ def build_site() -> None:
     )
     footer_html = render_footer(current_year)
 
+    past_archive_html = render_past_faceoff_archive()
+    sidebar_editorial_html = render_sidebar_editorial_slot(posts)
+
     index_html = index_tpl
     index_html = index_html.replace("<!--{{BASE_HEADER}}-->", header_html)
     index_html = index_html.replace("<!--{{BASE_FOOTER}}-->", footer_html)
     index_html = index_html.replace("<!--{{RANK_01_LEAD}}-->", rank_01_html)
     index_html = index_html.replace("<!--{{RANK_02_05_GRID}}-->", rank_02_05_html)
     index_html = index_html.replace("<!--{{WEEKLY_DEBATE_BOX}}-->", debate_html)
+    index_html = index_html.replace("<!--{{PAST_FACEOFF_ARCHIVE}}-->", past_archive_html)
+    index_html = index_html.replace("<!--{{SIDEBAR_EDITORIAL_SLOT}}-->", sidebar_editorial_html)
     index_html = index_html.replace("<!--{{RANK_06_10_LIST}}-->", rank_06_10_html)
     index_html = index_html.replace("<!--{{RANK_11_20_ACCORDION}}-->", rank_11_20_block)
 
