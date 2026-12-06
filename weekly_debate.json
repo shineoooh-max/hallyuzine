@@ -1,14 +1,14 @@
 {
-  "week_key": "2026-W49-R2",
-  "question": "Who owns the global K-Culture spotlight right now?",
+  "week_key": "2026-W50-R1",
+  "question": "Which K-Culture milestone hits harder right now?",
   "option_a_label": "BTS's $755.8M 'Arirang' Tour",
-  "option_a_sub": "Crashing the all-time global concert top 10 with record stadium demand.",
+  "option_a_sub": "Crashing the all-time Boxscore Top 10 in just seven months.",
   "option_a_img": "https://newsimg.koreatimes.co.kr/2026/12/04/10efa87b-5dd8-4a87-b6b9-2c9ffbeba279.jpg",
   "option_a_slug": "20261204-btss-arirang-tour-hits-7558m-crashing-the-all-time-top-10.html",
   "option_a_pct": 50,
-  "option_b_label": "Lee Chang-dong's 'Possible Love'",
-  "option_b_sub": "Landing on the U.S. National Board of Review Top 5 international films.",
-  "option_b_img": "https://newsimg.koreatimes.co.kr/2026/12/03/70dc824c-89dd-40af-83a9-dd5234673050.jpg",
-  "option_b_slug": "20261203-lee-chang-dongs-possible-love-lands-on-us-national-board-of-revie.html",
+  "option_b_label": "Jeon Do-yeon's Historic NYFCC Win",
+  "option_b_sub": "First Asian Best Actress winner for 'Possible Love' sparks awards buzz.",
+  "option_b_img": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=85",
+  "option_b_slug": "20261206-jeon-do-yeon-makes-history-as-first-asian-best-actress-at-nyfcc.html",
   "option_b_pct": 50
 }
