@@ -20,14 +20,12 @@ KST = timezone(timedelta(hours=9))
 TIMEOUT = config.HTTP_TIMEOUT
 
 WEB_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
     "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html, */*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9,ko;q=0.8",
-}
-
-REDDIT_HEADERS = {
-    "User-Agent": "HallyuzineScout/2.0 (Global K-Culture Broadsheet; +https://hallyuzine.com)",
-    "Accept": "application/atom+xml, application/xml, text/xml, */*;q=0.8",
 }
 
 
@@ -178,32 +176,35 @@ def resolve_best_images(article_url: str, category: str, entity_keyword: str, se
     return [default_img]
 
 
-def fetch_reddit_candidates(existing_urls: set, seen_titles: list[str]) -> list[dict]:
+def fetch_global_en_candidates(existing_urls: set, seen_titles: list[str]) -> list[dict]:
+    """영문 K-Culture 전문 RSS (Soompi, Google News US K-Pop / K-Drama & Film) 수집."""
     items_out: list[dict] = []
-    ns = {"atom": "http://www.w3.org/2005/Atom"}
 
-    for feed in config.REDDIT_FEEDS:
+    for feed in config.GLOBAL_EN_FEEDS:
+        source_name = feed["source_name"]
         try:
-            status, raw = http_get_bytes(feed["url"], headers=REDDIT_HEADERS)
+            status, raw = http_get_bytes(feed["url"], headers=WEB_HEADERS)
             if status != 200:
+                print(f"[Scout] 영문 RSS 비정상 응답 ({source_name}): HTTP {status}", flush=True)
                 continue
             root = ET.fromstring(raw.decode("utf-8", errors="ignore"))
         except Exception as e:
-            print(f"[Scout] Reddit RSS 오류 ({feed['source_name']}): {e}", flush=True)
+            print(f"[Scout] 영문 RSS 오류 ({source_name}): {e}", flush=True)
             continue
 
+        rss_items = root.findall(".//item")
         picked = 0
-        for entry in root.findall("atom:entry", ns)[:15]:
-            if picked >= 5:
+        for item in rss_items[:15]:
+            if picked >= 4:
                 break
-            title_el = entry.find("atom:title", ns)
-            link_el = entry.find("atom:link", ns)
-            content_el = entry.find("atom:content", ns)
-            if title_el is None or not title_el.text:
+            title_el = item.find("title")
+            link_el = item.find("link")
+            desc_el = item.find("description")
+            if title_el is None or link_el is None or not title_el.text or not link_el.text:
                 continue
 
-            raw_title = title_el.text.strip()
-            link = (link_el.attrib.get("href", "") if link_el is not None else "").strip()
+            raw_title = re.sub(r"\s+-\s+[^-]+$", "", title_el.text.strip())
+            link = link_el.text.strip()
             if not link or link in existing_urls:
                 continue
             if any(bad in raw_title.lower() for bad in parser.NOISE_KEYWORDS):
@@ -211,29 +212,34 @@ def fetch_reddit_candidates(existing_urls: set, seen_titles: list[str]) -> list[
             if parser.is_duplicate_topic(raw_title, seen_titles):
                 continue
 
-            content_html = content_el.text if (content_el is not None and content_el.text) else ""
-            soup = BeautifulSoup(content_html, "html.parser")
+            desc_raw = desc_el.text if (desc_el is not None and desc_el.text) else ""
+            soup = BeautifulSoup(desc_raw, "html.parser")
             clean_desc = soup.get_text(" ", strip=True)
-            seed_imgs = [img.get("src", "") for img in soup.find_all("img") if img.get("src")]
 
-            # Reddit 본문에 외부 기사 링크가 있으면 원문 URL로 우선 사용
-            external_url = link
-            for a in soup.find_all("a", href=True):
-                href = a["href"].strip()
-                if href.startswith("http") and "reddit.com" not in href and "redd.it" not in href:
-                    external_url = href
-                    break
+            seed_imgs = []
+            for elem in item.iter():
+                tag = elem.tag.lower()
+                if tag.endswith("content") or tag.endswith("thumbnail") or tag.endswith("enclosure"):
+                    u = elem.attrib.get("url", "").strip()
+                    if u and u.startswith("http"):
+                        seed_imgs.append(u)
+            for img in soup.find_all("img"):
+                src = img.get("src", "").strip()
+                if src and src.startswith("http"):
+                    seed_imgs.append(src)
 
             seen_titles.insert(0, raw_title)
             items_out.append({
                 "category_hint": feed["category_hint"],
                 "raw_title": raw_title,
-                "source_url": external_url,
-                "source_name": feed["source_name"],
+                "source_url": link,
+                "source_name": source_name,
                 "raw_text": f"{raw_title}\n{clean_desc}"[:2200],
                 "seed_images": seed_imgs[:3],
             })
             picked += 1
+
+        print(f"[Scout] 영문 피드 수집 완료 ({source_name}): {picked}건 확보 (전체 {len(rss_items)}건)", flush=True)
 
     return items_out
 
@@ -298,7 +304,7 @@ def fetch_global_rss_candidates(existing_urls: set, seen_titles: list[str]) -> l
     items_out: list[dict] = []
     for feed in config.RSS_FEEDS:
         try:
-            status, raw = http_get_bytes(feed["url"], headers=WEB_HEADERS)
+            status, raw = http_get_bytes(feed["url"], headers=parser.HEADERS)
             if status != 200:
                 continue
             root = ET.fromstring(raw.decode("utf-8", errors="ignore"))
@@ -452,7 +458,7 @@ def run_scout() -> None:
     seen_titles = [p.get("raw_title", p.get("title", "")) for p in posts] + [q.get("raw_title", "") for q in queue]
 
     raw_candidates = []
-    raw_candidates.extend(fetch_reddit_candidates(existing_urls, seen_titles))
+    raw_candidates.extend(fetch_global_en_candidates(existing_urls, seen_titles))
     raw_candidates.extend(fetch_naver_news_candidates(existing_urls, seen_titles))
     raw_candidates.extend(fetch_global_rss_candidates(existing_urls, seen_titles))
     print(f"[Scout] 1차 수집 후보 총 {len(raw_candidates)}건", flush=True)

@@ -41,17 +41,22 @@ DEFAULT_CATEGORY_IMAGES = {
     "ott": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=85",
 }
 
-# 5. 영미권 타겟 글로벌 소스 (Reddit 공식 RSS + 한국 공식 연예/문화 RSS)
-REDDIT_FEEDS = [
+# 5. 영미권 타겟 글로벌 소스 (영문 K-Culture 전문 RSS + 한국 공식 연예/문화 RSS)
+GLOBAL_EN_FEEDS = [
     {
         "category_hint": "kpop",
-        "url": "https://www.reddit.com/r/kpop/hot/.rss",
-        "source_name": "Reddit r/kpop"
+        "url": "https://www.soompi.com/feed",
+        "source_name": "Soompi"
+    },
+    {
+        "category_hint": "kpop",
+        "url": "https://news.google.com/rss/search?q=K-Pop+OR+BTS+OR+BLACKPINK+when:1d&hl=en-US&gl=US&ceid=US:en",
+        "source_name": "Google News K-Pop"
     },
     {
         "category_hint": "ott",
-        "url": "https://www.reddit.com/r/kdrama/hot/.rss",
-        "source_name": "Reddit r/kdrama"
+        "url": "https://news.google.com/rss/search?q=K-Drama+OR+%22Korean+drama%22+OR+%22Korean+movie%22+when:1d&hl=en-US&gl=US&ceid=US:en",
+        "source_name": "Google News K-Drama & Film"
     },
 ]
 
