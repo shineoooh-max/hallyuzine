@@ -137,19 +137,77 @@ def search_naver_fallback_image(keyword: str) -> str | None:
     return None
 
 
-def resolve_best_images(article_url: str, category: str, entity_keyword: str, seed_images: list[str] | None = None) -> list[str]:
+def resolve_final_url(url: str) -> str:
+    """1순위: Google News 등 리다이렉트 링크의 최종 원문 URL 추적 (timeout=8)."""
+    if not url:
+        return ""
+    headers = {
+        **WEB_HEADERS,
+        "Referer": "https://news.google.com/",
+    }
+    try:
+        safe_url = encode_iri(url)
+        req = urllib.request.Request(safe_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            final_url = resp.geturl() or url
+            return final_url
+    except Exception:
+        return url
+
+
+def search_bing_fallback_image(keyword: str) -> str | None:
+    """2순위 보조 검색: Bing Image Search에서 키워드 관련 고화질 보도사진 1건 탐색 (timeout=8)."""
+    if not keyword:
+        return None
+    query = f"{keyword} kpop OR kdrama OR korea" if len(keyword.split()) <= 3 else keyword
+    url = f"https://www.bing.com/images/search?q={quote(query)}&form=HDRSC2&first=1"
+    headers = {
+        **WEB_HEADERS,
+        "Referer": "https://www.bing.com/",
+    }
+    try:
+        status, raw = http_get_bytes(url, headers=headers, max_bytes=600_000)
+        if status != 200:
+            return None
+        html = raw.decode("utf-8", errors="ignore")
+        # Bing 이미지 결과 JSON 속성에서 원본 이미지 URL(murl) 추출
+        matches = re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;', html)
+        if not matches:
+            matches = re.findall(r'"murl":"(https?://[^"]+?)"', html)
+        seen = set()
+        for m in matches[:12]:
+            img_u = m.replace("\\u002f", "/").replace("\\/", "/")
+            if img_u in seen:
+                continue
+            seen.add(img_u)
+            if validate_image_url(img_u):
+                return img_u
+    except Exception as e:
+        print(f"[Scout] Bing 보조 이미지 검색 스킵 ({keyword}): {e}", flush=True)
+    return None
+
+
+def resolve_best_images(
+    article_url: str,
+    category: str,
+    entity_keyword: str,
+    seed_images: list[str] | None = None,
+    exclude_urls: set[str] | None = None,
+) -> list[str]:
     """
-    모바일·디스커버 최적화 3단 이미지 안전장치:
-    1순위: 원문 og:image / twitter:image / 본문 대표 이미지 (640x360, 15KB, 200 OK 검증)
-    2순위: 핵심 고유명사로 네이버 이미지 API 1회 보조 검색
-    3순위: 카테고리별 고해상도 에디토리얼 기본 커버 이미지 자동 매칭 (발행 중단 원천 차단)
+    3단계 이미지 확보 알고리즘:
+    1순위: 리다이렉트 최종 원문 URL 추적 후 og:image / twitter:image / 본문 대형 이미지 (400px+, 200 OK)
+    2순위: 원문 차단 시 핵심 키워드로 네이버 이미지 API -> Bing 이미지 2차 검색
+    3순위: 카테고리별 4종 고화질 기본 이미지 풀(총 8종)에서 인접 중복 없이 분배
     """
     raw_pool: list[str] = []
     for u in (seed_images or []):
         if u and u not in raw_pool:
             raw_pool.append(u)
+
     if article_url:
-        for u in parser.extract_article_images(article_url, max_images=6, timeout=TIMEOUT):
+        final_url = resolve_final_url(article_url) if "news.google.com" in article_url else article_url
+        for u in parser.extract_article_images(final_url, max_images=6, timeout=TIMEOUT):
             if u not in raw_pool:
                 raw_pool.append(u)
 
@@ -163,17 +221,19 @@ def resolve_best_images(article_url: str, category: str, entity_keyword: str, se
     if verified:
         return verified
 
-    # 2순위: 보조 이미지 검색 1회
-    fallback_2 = search_naver_fallback_image(entity_keyword)
+    # 2순위: 네이버 이미지 API -> Bing 이미지 검색
+    fallback_2 = search_naver_fallback_image(entity_keyword) or search_bing_fallback_image(entity_keyword)
     if fallback_2:
-        print(f"[Scout] 2순위 보조 이미지 채택 ({entity_keyword}): {fallback_2}", flush=True)
+        print(f"[Scout] 2순위 보도 이미지 채택 ({entity_keyword}): {fallback_2}", flush=True)
         return [fallback_2]
 
-    # 3순위: 최후 안전장치 기본 커버 이미지
+    # 3순위: 카테고리별 4종 고화질 기본 이미지 풀에서 중복 회피 선택
     cat = config.normalize_category(category)
-    default_img = config.DEFAULT_CATEGORY_IMAGES.get(cat, config.DEFAULT_CATEGORY_IMAGES["kpop"])
-    print(f"[Scout] 3순위 기본 커버 이미지 적용 [{cat.upper()}]", flush=True)
-    return [default_img]
+    pool = config.DEFAULT_CATEGORY_IMAGE_POOLS.get(cat, config.DEFAULT_CATEGORY_IMAGE_POOLS["kpop"])
+    excluded = exclude_urls or set()
+    chosen = next((u for u in pool if u not in excluded), pool[0])
+    print(f"[Scout] 3순위 기본 커버 이미지 풀 적용 [{cat.upper()}]: {chosen}", flush=True)
+    return [chosen]
 
 
 def fetch_global_en_candidates(existing_urls: set, seen_titles: list[str]) -> list[dict]:

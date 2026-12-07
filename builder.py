@@ -771,11 +771,32 @@ def build_site() -> None:
     )
     posts = load_json(config.POSTS_META_PATH, [])
     # 기존 레거시 카테고리(music/style/culture)를 2대 핵심 카테고리(kpop/ott)로 정규화
+    # 및 3순위 기본 이미지가 인접 기사에 중복 노출되지 않도록 풀 순환 분배
+    all_default_imgs = {
+        u for pool in config.DEFAULT_CATEGORY_IMAGE_POOLS.values() for u in pool
+    }
+    pool_idx = {"kpop": 0, "ott": 0}
+    prev_img = ""
     for p in posts:
         norm_cat = config.normalize_category(p.get("category", "kpop"))
         p["category"] = norm_cat
         p["category_label"] = config.CATEGORIES[norm_cat]["label"]
         p["category_slug"] = config.CATEGORIES[norm_cat]["slug"]
+
+        cur_img = p.get("image_url", "")
+        if cur_img in all_default_imgs:
+            cat_pool = config.DEFAULT_CATEGORY_IMAGE_POOLS[norm_cat]
+            picked = cat_pool[pool_idx[norm_cat] % len(cat_pool)]
+            if picked == prev_img:
+                pool_idx[norm_cat] += 1
+                picked = cat_pool[pool_idx[norm_cat] % len(cat_pool)]
+            pool_idx[norm_cat] += 1
+            p["image_url"] = picked
+            if p.get("image_urls"):
+                p["image_urls"][0] = picked
+            else:
+                p["image_urls"] = [picked]
+        prev_img = p.get("image_url", "")
 
     existing_urls = {p["source_url"] for p in posts}
     existing_titles = [p.get("raw_title", p["title"]) for p in posts]
