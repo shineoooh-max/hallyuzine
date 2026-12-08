@@ -156,17 +156,18 @@ def resolve_final_url(url: str) -> str:
 
 
 TRUSTED_KCULTURE_DOMAINS = (
-    "soompi.com", "allkpop.com", "koreaboo.com", "koreaherald.com",
-    "koreatimes.co.kr", "yna.co.kr", "naver.net", "daumcdn.net",
-    "netflix.com", "tmdb.org", "hankyung.com"
+    "soompi.com", "soompi.io", "allkpop.com", "koreaboo.com", "koreaherald.com",
+    "heraldcorp.com", "koreatimes.co.kr", "yna.co.kr", "naver.net", "pstatic.net",
+    "daumcdn.net", "netflix.com", "nflxso.net", "tmdb.org", "hankyung.com",
+    "viki.io", "mydramalist.com", "asianwiki.com"
 )
 
 
 def search_bing_fallback_image(keyword: str) -> str | None:
-    """2순위 보조 검색: 실사 K-Culture 보도사진 우선 탐색 (비실사 제외 연산자 + 신뢰 도메인 가중치)."""
+    """2순위 보조 검색: 신뢰 K-Culture 미디어/CDN 도메인의 실사 보도사진만 엄격 채택."""
     if not keyword:
         return None
-    query = f"{keyword} drama OR kpop OR actor photo -illustration -vector -logo"
+    query = f"{keyword} kdrama kpop actor photo -illustration -vector -logo"
     url = f"https://www.bing.com/images/search?q={quote(query)}&form=HDRSC2&first=1"
     headers = {
         **WEB_HEADERS,
@@ -181,22 +182,19 @@ def search_bing_fallback_image(keyword: str) -> str | None:
         if not matches:
             matches = re.findall(r'"murl":"(https?://[^"]+?)"', html)
 
-        deduped = []
+        trusted_candidates = []
         seen = set()
-        for m in matches[:25]:
+        for m in matches[:40]:
             img_u = m.replace("\\u002f", "/").replace("\\/", "/")
-            if img_u not in seen and parser._is_valid_press_image(img_u):
+            low = img_u.lower().split("?")[0]
+            if img_u in seen or not parser._is_valid_press_image(img_u):
+                continue
+            if any(d in low for d in TRUSTED_KCULTURE_DOMAINS):
                 seen.add(img_u)
-                deduped.append(img_u)
+                trusted_candidates.append(img_u)
 
-        def photo_rank(u: str) -> tuple[int, int]:
-            low = u.lower().split("?")[0]
-            trusted = 0 if any(d in low for d in TRUSTED_KCULTURE_DOMAINS) else 1
-            photo_ext = 0 if low.endswith((".jpg", ".jpeg", ".webp")) else 1
-            return (trusted, photo_ext)
-
-        deduped.sort(key=photo_rank)
-        for img_u in deduped[:14]:
+        trusted_candidates.sort(key=lambda u: 0 if u.lower().split("?")[0].endswith((".jpg", ".jpeg", ".webp")) else 1)
+        for img_u in trusted_candidates[:10]:
             if validate_image_url(img_u):
                 return img_u
     except Exception as e:
