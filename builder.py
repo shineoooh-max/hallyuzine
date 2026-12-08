@@ -309,12 +309,39 @@ def render_footer(current_year: str) -> str:
     return tpl.replace("<!--{{CURRENT_YEAR}}-->", current_year)
 
 
-def format_photo_caption(scene_caption: str, source_name: str, fallback_credit: str = "") -> str:
-    clean_src = parser.clean_source_name(source_name) if source_name else ""
-    if not clean_src and fallback_credit:
+DOMAIN_CREDIT_MAP = {
+    "soompi.com": "Soompi",
+    "allkpop.com": "Allkpop",
+    "koreaboo.com": "Koreaboo",
+    "koreaherald.com": "The Korea Herald",
+    "koreatimes.co.kr": "The Korea Times",
+    "hankyung.com": "Korea Economic Daily",
+    "yna.co.kr": "Yonhap News",
+    "netflix.com": "Netflix",
+    "tmdb.org": "TMDB",
+}
+
+
+def resolve_credit_label(source_name: str, image_url: str = "") -> str:
+    low_src = (source_name or "").lower()
+    if image_url:
+        low_img = image_url.lower()
+        for dom, label in DOMAIN_CREDIT_MAP.items():
+            if dom in low_img:
+                return label
+    if not source_name or "google news" in low_src or "reddit" in low_src:
+        return "Press Photo / Archival"
+    return parser.clean_source_name(source_name)
+
+
+def format_photo_caption(scene_caption: str, source_name: str, fallback_credit: str = "", image_url: str = "") -> str:
+    clean_src = resolve_credit_label(source_name, image_url)
+    if clean_src == "Press Photo / Archival" and fallback_credit:
         m = re.search(r"(?:Photo(?:\s+via|\s*:)?\s*)([^)]+)", fallback_credit, re.IGNORECASE)
-        clean_src = parser.clean_source_name(m.group(1)) if m else "HALLYUZINE"
-    clean_src = clean_src or "HALLYUZINE"
+        if m:
+            cand_src = parser.clean_source_name(m.group(1))
+            if cand_src and "google news" not in cand_src.lower():
+                clean_src = cand_src
 
     desc = (scene_caption or "").strip()
     if desc:
@@ -977,7 +1004,8 @@ def build_site() -> None:
         caption_text = format_photo_caption(
             post.get("photo_caption", ""),
             post.get("source_name", ""),
-            post.get("image_credit", "")
+            post.get("image_credit", ""),
+            hero_image,
         )
         processed_body = enforce_hl_after_first_heading(post["body_html"])
         enriched_body_html = inject_inline_images(processed_body, inline_images, caption_text, post["title"])

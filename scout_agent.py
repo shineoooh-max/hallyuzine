@@ -155,11 +155,18 @@ def resolve_final_url(url: str) -> str:
         return url
 
 
+TRUSTED_KCULTURE_DOMAINS = (
+    "soompi.com", "allkpop.com", "koreaboo.com", "koreaherald.com",
+    "koreatimes.co.kr", "yna.co.kr", "naver.net", "daumcdn.net",
+    "netflix.com", "tmdb.org", "hankyung.com"
+)
+
+
 def search_bing_fallback_image(keyword: str) -> str | None:
-    """2순위 보조 검색: Bing Image Search에서 키워드 관련 고화질 보도사진 1건 탐색 (timeout=8)."""
+    """2순위 보조 검색: 실사 K-Culture 보도사진 우선 탐색 (비실사 제외 연산자 + 신뢰 도메인 가중치)."""
     if not keyword:
         return None
-    query = f"{keyword} kpop OR kdrama OR korea" if len(keyword.split()) <= 3 else keyword
+    query = f"{keyword} drama OR kpop OR actor photo -illustration -vector -logo"
     url = f"https://www.bing.com/images/search?q={quote(query)}&form=HDRSC2&first=1"
     headers = {
         **WEB_HEADERS,
@@ -170,16 +177,26 @@ def search_bing_fallback_image(keyword: str) -> str | None:
         if status != 200:
             return None
         html = raw.decode("utf-8", errors="ignore")
-        # Bing 이미지 결과 JSON 속성에서 원본 이미지 URL(murl) 추출
         matches = re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;', html)
         if not matches:
             matches = re.findall(r'"murl":"(https?://[^"]+?)"', html)
+
+        deduped = []
         seen = set()
-        for m in matches[:12]:
+        for m in matches[:25]:
             img_u = m.replace("\\u002f", "/").replace("\\/", "/")
-            if img_u in seen:
-                continue
-            seen.add(img_u)
+            if img_u not in seen and parser._is_valid_press_image(img_u):
+                seen.add(img_u)
+                deduped.append(img_u)
+
+        def photo_rank(u: str) -> tuple[int, int]:
+            low = u.lower().split("?")[0]
+            trusted = 0 if any(d in low for d in TRUSTED_KCULTURE_DOMAINS) else 1
+            photo_ext = 0 if low.endswith((".jpg", ".jpeg", ".webp")) else 1
+            return (trusted, photo_ext)
+
+        deduped.sort(key=photo_rank)
+        for img_u in deduped[:14]:
             if validate_image_url(img_u):
                 return img_u
     except Exception as e:

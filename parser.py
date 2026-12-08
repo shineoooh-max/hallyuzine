@@ -119,17 +119,21 @@ def _normalize_img_url(url: str) -> str:
     return url
 
 
-def _is_valid_press_image(url: str) -> bool:
+def _is_valid_press_image(url: str, alt: str = "") -> bool:
     if not url or not url.startswith("http"):
         return False
-    low = url.lower()
+    low = f"{url} {alt}".lower()
     blocked = [
-        "logo", "icon", "avatar", "pixel", "default", "banner", "ads/", "ad_",
-        "btn_", "sprite", "blank", "share", "sns", "profile", "reporter",
-        "journalist", "google", "gstatic", "gravatar", ".svg", ".gif", "1x1",
-        "noimage", "no_image", "placeholder", "loading"
+        "illustration", "vector", "clipart", "cartoon", "infographic", "chart",
+        "logo", "icon", "banner", "default", "placeholder", "avatar",
+        "freepik", "shutterstock", "vecteezy", "istock", "123rf", "depositphotos",
+        "pixel", "ads/", "ad_", "btn_", "sprite", "blank", "share", "sns",
+        "profile", "reporter", "journalist", "google", "gstatic", "gravatar",
+        ".svg", ".gif", ".ico", "1x1", "noimage", "no_image", "loading"
     ]
-    return not any(b in low for b in blocked)
+    if any(b in low for b in blocked):
+        return False
+    return True
 
 
 def extract_article_images(article_url: str, max_images: int = 5, timeout: int = 10) -> list[str]:
