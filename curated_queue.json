@@ -1,22 +1,22 @@
 [
   {
-    "score": 85,
-    "category": "ott",
-    "raw_title": "Netflix’s ‘KPop Demon Hunters’ Is Going on a Global World Tour",
-    "source_url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQemFoNEo1Znl0YkJkanVCOHlOdlVmSUZKR01CdXM5TVdRU3JqR01zRU1sNGo3a0JqQ1hEdU56dE9vTS1SWURPVlpNS21qQUZhNDRwcU5GMlE1cmNQY3dEbkx2cG5hMEZuZDlCX3kwSExka01JaWF1Nk1JeGJSTlFsblpyVFg3SEE?oc=5",
+    "score": 82,
+    "category": "kpop",
+    "raw_title": "Vans is Back in the KPop Demon Hunting Business for the Holidays",
+    "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOQmNMRW5qU3pTSUJoM0ZOWmZRZS1JZng5MzZGMDZQZlE5VVpOWFprSXV2b2xKVV9qYkZWY3psWGJnOXVTdzJZdldGYlRJSUpiWWdIVktPT1FfZ1U1ejBxTVd6ZWVVaFFvaThlWWlPSXhDdmN3Q1JiaXowRGtGYjV1Ty1palcySW1oalNKdlF1ZExrV3NmSi1McExyS291WS1qZzVoTUdDbXlZS3hWMFBr?oc=5",
     "source_name": "Google News K-Pop",
-    "raw_text": "Netflix’s ‘KPop Demon Hunters’ Is Going on a Global World Tour\nNetflix’s ‘KPop Demon Hunters’ Is Going on a Global World Tour TicketNews",
-    "entity_keyword": "KPop Demon Hunters",
+    "raw_text": "Vans is Back in the KPop Demon Hunting Business for the Holidays\nVans is Back in the KPop Demon Hunting Business for the Holidays Sole Retriever",
+    "entity_keyword": "KPop Demon Hunters Vans",
     "fact_sheet": [
-      "Netflix's 'KPop Demon Hunters' is launching a global world tour.",
-      "The project combines K-Pop culture with animated action on the Netflix global OTT platform.",
-      "Global Gen-Z and Millennial K-Culture fans can experience the hit Netflix phenomenon live."
+      "Fact 1: Vans is releasing a new holiday-themed footwear collection inspired by KPop Demon Hunters.",
+      "Fact 2: The collaboration features Vans sneakers tied to the popular animated K-pop fantasy film IP.",
+      "Fact 3: Global Gen-Z and Millennial fans are excited for the crossover between streetwear, sneaker culture, and K-pop animation."
     ],
-    "image_url": "https://img.koreatimes.co.kr/upload/newsV2/images/202206/563b9d6b186543e89a3c54800c16955f.jpg",
+    "image_url": "https://image.tmdb.org/t/p/original/zry7l2Q21U3iHQNgtlRktKZaadx.jpg",
     "image_urls": [
-      "https://img.koreatimes.co.kr/upload/newsV2/images/202206/563b9d6b186543e89a3c54800c16955f.jpg"
+      "https://image.tmdb.org/t/p/original/zry7l2Q21U3iHQNgtlRktKZaadx.jpg"
     ],
-    "collected_at": "2026-12-09T06:29:59.045725+09:00"
+    "collected_at": "2026-12-09T16:48:36.217808+09:00"
   },
   {
     "score": 80,
@@ -40,6 +40,25 @@
   {
     "score": 78,
     "category": "kpop",
+    "raw_title": "A Full List of 2027 K-Pop Concerts (Updating)",
+    "source_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQVXBZOWlibTVOY2x5aHBYSzBoNXl0Tk92TGowR3djd3F3amthSENMNDc4MmhoY1FaSzd4MGp0SUhhVFhSYWo4VE9pN3pFZzhFbW9yX1N5S2pwQTNlQUJnVkM0ckdrTXgyTHBxQ2tzekIyZFk5MTJRQW9uX3VoOEFSOG83alR4LWhtQm1SajBHZGZyOHFi?oc=5",
+    "source_name": "Google News K-Pop",
+    "raw_text": "A Full List of 2027 K-Pop Concerts (Updating)\nA Full List of 2027 K-Pop Concerts (Updating) Yahoo",
+    "entity_keyword": "K-Pop Concerts",
+    "fact_sheet": [
+      "Yahoo published an updating list of 2027 K-Pop concerts.",
+      "Covers upcoming K-Pop live performances and world tours scheduled for 2027.",
+      "Global 10-30 fans use concert trackers to plan ticket purchases and follow tour announcements."
+    ],
+    "image_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85",
+    "image_urls": [
+      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85"
+    ],
+    "collected_at": "2026-12-09T16:48:36.217808+09:00"
+  },
+  {
+    "score": 78,
+    "category": "kpop",
     "raw_title": "Super Junior D&E Announces Comeback Schedule For Studio Album “THE 15/15 Part 1”",
     "source_url": "https://www.soompi.com/article/1895346wpp/super-junior-de-announces-comeback-schedule-for-studio-album-the-15-15-part-1",
     "source_name": "Soompi",
@@ -49,25 +68,6 @@
       "Super Junior D&E revealed the comeback schedule for their upcoming studio album 'THE 15/15 Part 1' on December 9 at midnight KST.",
       "The duo, consisting of Super Junior members Donghae and Eunhyuk, will kick off the release with a pre-release music video.",
       "Global K-Pop fans and longtime ELF are celebrating the unit's 15th-anniversary milestone with their long-awaited musical return."
-    ],
-    "image_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85",
-    "image_urls": [
-      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85"
-    ],
-    "collected_at": "2026-12-09T06:29:59.045725+09:00"
-  },
-  {
-    "score": 75,
-    "category": "kpop",
-    "raw_title": "Inside Bubble House, where K-pop's parasocial relationships go IRL",
-    "source_url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNV05HX3RmWVRYNXJxZzZueHgxSGNZX0pNTG8yOTMxWUhkUXdrTFVuaU50YUoycmkyWjJ6YlZfdHZDN1RtOHlwdmxkUlJzTUpQRXQwc2o4VzQwdzhrS05sYmJIcmNvZjFkR1YyTzhFdUhzNWpOOVdqSDJUcXRhbDUtNFY2OVRRdw?oc=5",
-    "source_name": "Google News K-Pop",
-    "raw_text": "Inside Bubble House, where K-pop's parasocial relationships go IRL\nInside Bubble House, where K-pop's parasocial relationships go IRL Mashable",
-    "entity_keyword": "DearU Bubble K-pop",
-    "fact_sheet": [
-      "Mashable published a feature exploring 'Bubble House,' examining how K-pop's popular fan-messaging culture transitions into real-life experiences.",
-      "The piece highlights the mechanics of parasocial relationships within the global K-pop fandom ecosystem.",
-      "Global Gen-Z and Millennial K-pop fans heavily engage with artist messaging apps, making mainstream Western coverage of the phenomenon highly relevant."
     ],
     "image_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85",
     "image_urls": [
