@@ -84,7 +84,7 @@ Otherwise, return ONLY a valid JSON object with these exact keys:
     "option_a": "Short Option A choice (max 34 chars)",
     "option_b": "Short Option B choice (max 34 chars)"
   }},
-  "body_html": "Well-structured English editorial body (350-500 words) formatted strictly with <h2> chapter subheadings and <p> paragraphs, with 1-2 key sentences wrapped in <mark class=\"hl-reveal\">...</mark>. Break into 3 engaging, bite-sized chapters. Do NOT include <h1>, <html>, or markdown."
+  "body_html": "In-depth, original English editorial feature (MINIMUM 900 to 1,200 words) formatted strictly with <h2> chapter subheadings, <p> paragraphs, and 1-2 key sentences wrapped in <mark class=\"hl-reveal\">...</mark> ONLY after the first <h2>. You MUST end the body with these two mandatory sections: (1) <h2>SEOUL CULTURAL CONTEXT</h2> analyzing Korean local fandom/public reaction, industry backdrop, and historical comparisons that overseas readers might miss; and (2) <h2>KEY TAKEAWAYS &amp; DATA</h2> featuring a clean HTML <table> summarizing key figures, dates, platforms, and milestones. Do NOT include <h1>, <html>, or markdown."
 }}
 
 Note on buzz_score: Rate global K-culture buzz potential as an integer between 82 and 99.
@@ -509,34 +509,36 @@ STATIC_PAGES = [
         """
     },
     {
-        "slug": "privacy.html",
+        "slug": "privacy-policy.html",
         "kicker": "LEGAL & DATA",
         "title": "Privacy Policy",
-        "description": "Privacy Policy for HALLYUZINE regarding cookies, analytics, advertising, and anonymous fandom voting.",
+        "description": "Privacy Policy for HALLYUZINE covering Google AdSense, DoubleClick DART Cookies, GDPR/CCPA rights, and anonymous fandom voting.",
         "body": """
-        <p>Your privacy matters to us. This policy explains what minimal data HALLYUZINE processes when you visit <strong>hallyuzine.com</strong>.</p>
+        <p>Your privacy matters to us. This Privacy Policy explains how <strong>HALLYUZINE</strong> (<code>https://hallyuzine.com</code>) collects, uses, and protects information when you visit our website.</p>
+        <h2>Google AdSense &amp; DoubleClick DART Cookie</h2>
+        <p>We use third-party advertising companies, including <strong>Google AdSense</strong>, to serve ads when you visit our website. Google uses cookies—including the <strong>DoubleClick DART cookie</strong>—to serve ads based on your prior visits to this website or other websites on the Internet. Users may opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Google Ads Settings</a> or <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">aboutads.info</a>.</p>
+        <h2>GDPR &amp; CCPA Privacy Rights</h2>
+        <p>Depending on your region (including the European Economic Area under <strong>GDPR</strong> and California under <strong>CCPA</strong>), you have the right to request access to, correction of, or deletion of personal data, and to opt out of personalized advertising cookies via your browser settings or consent controls.</p>
         <h2>Anonymous Fandom Voting</h2>
         <p>To prevent duplicate ballot stuffing in our live polls, we store a random anonymous token in your browser's <code>localStorage</code> and combine it with a one-way cryptographic hash (SHA-256) of your connection IP address on Cloudflare Workers KV. Voting records expire automatically after 24 hours and are never used to identify individuals.</p>
-        <h2>Cookies &amp; Third-Party Services</h2>
-        <p>We may use standard web analytics and third-party advertising networks (such as Google AdSense) that use cookies to measure traffic and serve relevant ads. You may disable cookies at any time through your browser settings.</p>
         <h2>Contact Regarding Privacy</h2>
-        <p>For data inquiries or removal requests, please reach out via our <a href="contact.html" style="text-decoration: underline;">Contact</a> page.</p>
+        <p>For GDPR/CCPA data inquiries or removal requests, contact us at <code>hallyuzine@gmail.com</code> or via our <a href="/contact.html" style="text-decoration: underline;">Contact Us</a> page.</p>
         """
     },
     {
         "slug": "contact.html",
         "kicker": "NEWSROOM DESK",
-        "title": "Contact HALLYUZINE",
-        "description": "Get in touch with the HALLYUZINE Seoul Desk for press releases, corrections, partnerships, or inquiries.",
+        "title": "Contact Us",
+        "description": "Contact the HALLYUZINE Seoul Desk for news tips, DMCA/copyright takedown requests, corrections, and press inquiries.",
         "body": """
-        <p>We welcome press releases, screening invitations, factual corrections, and partnership inquiries from labels, studios, PR agencies, and readers worldwide.</p>
-        <h2>Editorial &amp; Press Desk</h2>
+        <p>We welcome reader news tips, press releases, screening invitations, factual corrections, and partnership inquiries from labels, studios, PR agencies, and global fans.</p>
+        <h2>Direct Contact</h2>
         <ul>
-          <li><strong>General &amp; Press Inquiries:</strong> <code>desk@hallyuzine.com</code></li>
-          <li><strong>Corrections &amp; Rights:</strong> <code>editorial@hallyuzine.com</code></li>
+          <li><strong>Editorial, Press &amp; Advertising:</strong> <a href="mailto:hallyuzine@gmail.com" style="text-decoration: underline;"><code>hallyuzine@gmail.com</code></a></li>
           <li><strong>Website:</strong> <a href="https://hallyuzine.com" style="text-decoration: underline;">https://hallyuzine.com</a></li>
         </ul>
-        <p>Please include relevant links, official credits, and embargo times when submitting press materials.</p>
+        <h2>Copyright &amp; Image Takedown (DMCA)</h2>
+        <p>HALLYUZINE respects intellectual property rights and credits Wikimedia Commons authors, press agencies, and photographers on every image. If you are a rights holder and believe an image or excerpt requires updated attribution or immediate removal, email <code>hallyuzine@gmail.com</code> with the article URL and proof of ownership—we process verified takedown requests promptly.</p>
         """
     },
 ]
@@ -862,8 +864,19 @@ def build_site() -> None:
         slug = f"{date_prefix}-{slugify(ai_data['title'])}.html"
 
         clean_src = parser.clean_source_name(cand.get("source_name", ""))
-        photo_caption_full = format_photo_caption(ai_data.get("photo_caption", ""), clean_src)
-        image_urls = cand.get("image_urls") or [cand.get("image_url") or config.DEFAULT_CATEGORY_IMAGES[cat_key]]
+        image_items = cand.get("image_items") or [
+            {"url": u, "credit": format_photo_caption("", clean_src, "", u)}
+            for u in (cand.get("image_urls") or [cand.get("image_url") or config.DEFAULT_CATEGORY_IMAGES[cat_key]])[:3]
+        ]
+        image_urls = [it["url"] for it in image_items[:3]]
+        hero_credit = image_items[0].get("credit") or format_photo_caption(ai_data.get("photo_caption", ""), clean_src, "", image_urls[0])
+        scene_desc = (ai_data.get("photo_caption") or "").strip()
+        if scene_desc and not hero_credit.startswith(scene_desc):
+            if scene_desc[-1] not in ".!?":
+                scene_desc += "."
+            photo_caption_full = f"{scene_desc} ({hero_credit})" if not hero_credit.startswith("(") else f"{scene_desc} {hero_credit}"
+        else:
+            photo_caption_full = hero_credit
 
         post_record = {
             "slug": slug,
@@ -877,7 +890,8 @@ def build_site() -> None:
             "dossier_facts": ai_data.get("dossier_facts", []),
             "body_html": ai_data["body_html"],
             "image_url": image_urls[0],
-            "image_urls": image_urls[:5],
+            "image_urls": image_urls[:3],
+            "image_items": image_items[:3],
             "photo_caption": ai_data.get("photo_caption", ""),
             "poll": ai_data.get("poll") or get_post_poll({"category": cat_key}),
             "source_name": clean_src,
@@ -997,10 +1011,10 @@ def build_site() -> None:
         )
         footer_html = render_footer(current_year)
 
-        post_images = post.get("image_urls") or [post["image_url"]]
+        post_images = (post.get("image_urls") or [post["image_url"]])[:3]
         hero_image = post_images[0]
         inline_images = post_images[1:3]
-        gallery_images = post_images[3:5]
+        gallery_images = []
         caption_text = format_photo_caption(
             post.get("photo_caption", ""),
             post.get("source_name", ""),

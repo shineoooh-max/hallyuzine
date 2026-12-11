@@ -202,52 +202,156 @@ def search_bing_fallback_image(keyword: str) -> str | None:
     return None
 
 
+WIKI_HEADERS = {
+    "User-Agent": "HallyuzineEditorialBot/2.0 (https://hallyuzine.com; hallyuzine@gmail.com)",
+    "Accept": "application/json",
+}
+
+
+def search_wikimedia_commons_images(keyword: str, max_count: int = 3) -> list[dict]:
+    """1순위: Wikimedia Commons API에서 CC BY / CC BY-SA / Public Domain 실사 사진 + 원작자/라이선스 추출."""
+    if not keyword:
+        return []
+    url = (
+        "https://commons.wikimedia.org/w/api.php?action=query&generator=search"
+        f"&gsrnamespace=6&gsrlimit=12&gsrsearch={quote(keyword)}"
+        "&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1200&format=json"
+    )
+    results: list[dict] = []
+    seen: set[str] = set()
+    try:
+        status, raw = http_get_bytes(url, headers=WIKI_HEADERS, max_bytes=400_000)
+        if status != 200:
+            return []
+        payload = json.loads(raw.decode("utf-8", errors="ignore"))
+        pages = (payload.get("query") or {}).get("pages") or {}
+        for page in pages.values():
+            if len(results) >= max_count:
+                break
+            infos = page.get("imageinfo") or []
+            if not infos:
+                continue
+            info = infos[0]
+            img_url = (info.get("thumburl") or info.get("url") or "").strip()
+            width = int(info.get("thumbwidth") or info.get("width") or 0)
+            height = int(info.get("thumbheight") or info.get("height") or 0)
+            if width < config.MIN_IMAGE_WIDTH or height < config.MIN_IMAGE_HEIGHT:
+                continue
+            if not parser._is_valid_press_image(img_url, page.get("title", "")):
+                continue
+            meta = info.get("extmetadata") or {}
+            lic_raw = str((meta.get("LicenseShortName") or {}).get("value", "")).strip()
+            lic_low = lic_raw.lower()
+            if not any(ok in lic_low for ok in ("cc by", "cc-by", "cc0", "public domain", "pd")):
+                continue
+            artist_html = str((meta.get("Artist") or {}).get("value", "")).strip()
+            artist = BeautifulSoup(artist_html, "html.parser").get_text(" ", strip=True)
+            artist = re.sub(r"\s+", " ", artist)[:45].strip() or "Wikimedia Contributor"
+            key = img_url.split("?")[0]
+            if key in seen:
+                continue
+            if validate_image_url(img_url):
+                seen.add(key)
+                results.append({
+                    "url": img_url,
+                    "credit": f"Photo: {artist} / Wikimedia Commons ({lic_raw or 'CC BY-SA'})",
+                })
+    except Exception as e:
+        print(f"[Scout] Wikimedia Commons 검색 스킵 ({keyword}): {e}", flush=True)
+    return results
+
+
+def search_tmdb_images(keyword: str, max_count: int = 2) -> list[dict]:
+    """2순위(보조): TMDB_API_KEY 존재 시 드라마/영화 공식 스틸컷 검색."""
+    api_key = os.environ.get("TMDB_API_KEY", "").strip()
+    if not api_key or not keyword:
+        return []
+    url = f"https://api.themoviedb.org/3/search/multi?api_key={quote(api_key)}&query={quote(keyword)}&language=en-US"
+    results: list[dict] = []
+    try:
+        status, raw = http_get_bytes(url, headers=WEB_HEADERS, max_bytes=250_000)
+        if status != 200:
+            return []
+        payload = json.loads(raw.decode("utf-8", errors="ignore"))
+        for item in payload.get("results", [])[:4]:
+            if len(results) >= max_count:
+                break
+            path = item.get("backdrop_path") or item.get("poster_path")
+            if path:
+                img_url = f"https://image.tmdb.org/t/p/w1280{path}"
+                if validate_image_url(img_url):
+                    results.append({
+                        "url": img_url,
+                        "credit": "Photo: TMDB (Press / Editorial Use)",
+                    })
+    except Exception as e:
+        print(f"[Scout] TMDB 검색 스킵 ({keyword}): {e}", flush=True)
+    return results
+
+
 def resolve_best_images(
     article_url: str,
     category: str,
     entity_keyword: str,
     seed_images: list[str] | None = None,
     exclude_urls: set[str] | None = None,
-) -> list[str]:
+    source_name: str = "",
+) -> list[dict]:
     """
-    3단계 이미지 확보 알고리즘:
-    1순위: 리다이렉트 최종 원문 URL 추적 후 og:image / twitter:image / 본문 대형 이미지 (400px+, 200 OK)
-    2순위: 원문 차단 시 핵심 키워드로 네이버 이미지 API -> Bing 이미지 2차 검색
-    3순위: 카테고리별 4종 고화질 기본 이미지 풀(총 8종)에서 인접 중복 없이 분배
+    저작권 안전 3단계 이미지 확보 (최대 3장, 검증 통과한 유효 수량 1~3장만 반환):
+    1순위: Wikimedia Commons API (CC BY / CC BY-SA / Public Domain + 원작자·라이선스 표기)
+    2순위: TMDB 공식 스틸컷 및 원문 기사 og:image / 본문 고화질 보도사진 (Press / Editorial Use)
+    3순위: 1·2순위 부족 시에만 Unsplash 고해상도 에디토리얼 실사 (Photo by [작가명] on Unsplash)
     """
-    raw_pool: list[str] = []
-    for u in (seed_images or []):
-        if u and u not in raw_pool:
-            raw_pool.append(u)
+    verified: list[dict] = []
+    seen: set[str] = set()
 
-    if article_url:
-        final_url = resolve_final_url(article_url) if "news.google.com" in article_url else article_url
-        for u in parser.extract_article_images(final_url, max_images=6, timeout=TIMEOUT):
-            if u not in raw_pool:
+    def add_item(u: str, credit: str) -> None:
+        if len(verified) >= 3:
+            return
+        key = (u or "").split("?")[0]
+        if key and key not in seen:
+            seen.add(key)
+            verified.append({"url": u, "credit": credit})
+
+    # 1순위: Wikimedia Commons API
+    for item in search_wikimedia_commons_images(entity_keyword, max_count=3):
+        add_item(item["url"], item["credit"])
+
+    # 2순위: TMDB 스틸컷 + 원문 기사 og:image / 본문 고화질 보도사진
+    if len(verified) < 3:
+        for item in search_tmdb_images(entity_keyword, max_count=3 - len(verified)):
+            add_item(item["url"], item["credit"])
+
+    if len(verified) < 3:
+        raw_pool: list[str] = []
+        for u in (seed_images or []):
+            if u and u not in raw_pool:
                 raw_pool.append(u)
+        if article_url:
+            final_url = resolve_final_url(article_url) if "news.google.com" in article_url else article_url
+            for u in parser.extract_article_images(final_url, max_images=5, timeout=TIMEOUT):
+                if u not in raw_pool:
+                    raw_pool.append(u)
 
-    verified: list[str] = []
-    for u in raw_pool:
-        if len(verified) >= 5:
-            break
-        if validate_image_url(u):
-            verified.append(u)
+        clean_src = parser.clean_source_name(source_name) if source_name else ""
+        if not clean_src or "google news" in clean_src.lower():
+            clean_src = "Press Desk"
+        for u in raw_pool:
+            if len(verified) >= 3:
+                break
+            if validate_image_url(u):
+                add_item(u, f"Photo: {clean_src} (Press / Editorial Use)")
 
     if verified:
         return verified
 
-    # 2순위: 네이버 이미지 API -> Bing 이미지 검색
-    fallback_2 = search_naver_fallback_image(entity_keyword) or search_bing_fallback_image(entity_keyword)
-    if fallback_2:
-        print(f"[Scout] 2순위 보도 이미지 채택 ({entity_keyword}): {fallback_2}", flush=True)
-        return [fallback_2]
-
-    # 3순위: 카테고리별 4종 고화질 기본 이미지 풀에서 중복 회피 선택
+    # 3순위: 1·2순위 모두 없을 때만 Unsplash 에디토리얼 실사 1장
     cat = config.normalize_category(category)
-    pool = config.DEFAULT_CATEGORY_IMAGE_POOLS.get(cat, config.DEFAULT_CATEGORY_IMAGE_POOLS["kpop"])
+    pool = config.DEFAULT_CATEGORY_IMAGE_ITEMS.get(cat, config.DEFAULT_CATEGORY_IMAGE_ITEMS["kpop"])
     excluded = exclude_urls or set()
-    chosen = next((u for u in pool if u not in excluded), pool[0])
-    print(f"[Scout] 3순위 기본 커버 이미지 풀 적용 [{cat.upper()}]: {chosen}", flush=True)
+    chosen = next((it for it in pool if it["url"] not in excluded), pool[0])
+    print(f"[Scout] 3순위 Unsplash 에디토리얼 적용 [{cat.upper()}]: {chosen['credit']}", flush=True)
     return [chosen]
 
 
@@ -548,11 +652,12 @@ def run_scout() -> None:
             print(f"[Scout] 탈락 ({score}점): {cand['raw_title']}", flush=True)
             continue
 
-        images = resolve_best_images(
+        image_items = resolve_best_images(
             cand["source_url"],
             verdict["category"],
             verdict["entity_keyword"],
             cand.get("seed_images"),
+            source_name=cand.get("source_name", ""),
         )
         clean_src = parser.clean_source_name(cand["source_name"])
         queue.append({
@@ -564,12 +669,13 @@ def run_scout() -> None:
             "raw_text": cand["raw_text"],
             "entity_keyword": verdict["entity_keyword"],
             "fact_sheet": verdict["fact_sheet"],
-            "image_url": images[0],
-            "image_urls": images[:5],
+            "image_url": image_items[0]["url"],
+            "image_urls": [it["url"] for it in image_items[:3]],
+            "image_items": image_items[:3],
             "collected_at": now_kst.isoformat(),
         })
         added += 1
-        print(f"[Scout] 통과 ({score}점) [{verdict['category'].upper()}] IMGS({len(images)}): {cand['raw_title']}", flush=True)
+        print(f"[Scout] 통과 ({score}점) [{verdict['category'].upper()}] IMGS({len(image_items)}): {cand['raw_title']}", flush=True)
 
     queue.sort(key=lambda x: (int(x.get("score", 0)), x.get("collected_at", "")), reverse=True)
     queue = queue[:5]

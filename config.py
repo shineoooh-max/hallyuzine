@@ -35,20 +35,25 @@ LEGACY_CATEGORY_MAP = {
     "culture": "ott",
 }
 
-# 4. 3순위 최후 안전장치: 카테고리별 고해상도 에디토리얼 기본 커버 이미지 풀 (총 8종, 인접 중복 방지)
-DEFAULT_CATEGORY_IMAGE_POOLS = {
+# 4. 3순위 최후 안전장치: 카테고리별 고해상도 에디토리얼 기본 커버 이미지 풀 (작가 출처 포함)
+DEFAULT_CATEGORY_IMAGE_ITEMS = {
     "kpop": [
-        "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85",
-        "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1600&q=85",
-        "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=85",
-        "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1600&q=85",
+        {"url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Aditya Chinchure on Unsplash"},
+        {"url": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Vishnu R Nair on Unsplash"},
+        {"url": "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Anthony DELANOIX on Unsplash"},
+        {"url": "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Danny Howe on Unsplash"},
     ],
     "ott": [
-        "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=85",
-        "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1600&q=85",
-        "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1600&q=85",
-        "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=85",
+        {"url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Felix Mooneeram on Unsplash"},
+        {"url": "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Krists Luhaers on Unsplash"},
+        {"url": "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Denise Jans on Unsplash"},
+        {"url": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Jakob Owens on Unsplash"},
     ],
+}
+
+DEFAULT_CATEGORY_IMAGE_POOLS = {
+    cat: [item["url"] for item in items]
+    for cat, items in DEFAULT_CATEGORY_IMAGE_ITEMS.items()
 }
 
 DEFAULT_CATEGORY_IMAGES = {
@@ -94,9 +99,9 @@ RSS_FEEDS = [
 HTTP_TIMEOUT = 8
 MIN_SCOUT_SCORE = 75
 QUEUE_TTL_HOURS = 24
-MIN_IMAGE_WIDTH = 400
-MIN_IMAGE_HEIGHT = 250
-MIN_IMAGE_BYTES = 10 * 1024
+MIN_IMAGE_WIDTH = 500
+MIN_IMAGE_HEIGHT = 280
+MIN_IMAGE_BYTES = 12 * 1024
 
 # 7. 구글 애드센스 설정
 ADSENSE_CLIENT = "ca-pub-4793184080983542"
