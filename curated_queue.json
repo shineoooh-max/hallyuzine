@@ -25,6 +25,31 @@
     "collected_at": "2026-12-13T10:24:43.030671+09:00"
   },
   {
+    "score": 88,
+    "category": "kpop",
+    "raw_title": "Stray Kids’ “THIS & THAT” Re-Enters Top 50 Of Billboard 200 + Becomes Their 2nd Longest-Charting Album",
+    "source_url": "https://www.soompi.com/article/1896701wpp/stray-kids-this-that-re-enters-top-50-of-billboard-200-becomes-their-2nd-longest-charting-album",
+    "source_name": "Soompi",
+    "raw_text": "Stray Kids’ “THIS & THAT” Re-Enters Top 50 Of Billboard 200 + Becomes Their 2nd Longest-Charting Album\nStray Kids’ “THIS & THAT” shot back up the Billboard 200 this week! For the week ending on December 12, Stray Kids’ 10th mini album “THIS & THAT” jumped an impressive 40 ranks to take No. 50 on Billboard’s Top 200 Albums chart. The EP originally debuted at No. 1 back when it was first… Continue reading Stray Kids’ “THIS & THAT” Re-Enters Top 50 Of Billboard 200 + Becomes Their 2nd Longest-Charting Album The post Stray Kids’ “THIS & THAT” Re-Enters Top 50 Of Billboard 200 + Becomes Their 2nd Longest-Charting Album appeared first on Soompi .",
+    "entity_keyword": "Stray Kids",
+    "fact_sheet": [
+      "Stray Kids' 10th mini album 'THIS & THAT' jumped 40 spots to No. 50 on the Billboard 200 chart for the week ending December 12.",
+      "The EP originally debuted at No. 1 and has now become Stray Kids' second longest-charting album on the Billboard 200.",
+      "Global STAYs are celebrating the group's sustained US chart longevity and enduring popularity."
+    ],
+    "image_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85",
+    "image_urls": [
+      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85"
+    ],
+    "image_items": [
+      {
+        "url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85",
+        "credit": "Photo by Aditya Chinchure on Unsplash"
+      }
+    ],
+    "collected_at": "2026-12-14T01:24:44.439713+09:00"
+  },
+  {
     "score": 85,
     "category": "kpop",
     "raw_title": "BTS ARIRANG Kuala Lumpur: Night 2 Show Time, Setlist & LRT Guide – Jirasi.com",
@@ -73,35 +98,5 @@
       }
     ],
     "collected_at": "2026-12-13T10:24:43.030671+09:00"
-  },
-  {
-    "score": 82,
-    "category": "ott",
-    "raw_title": "Netflix's Tantara Gets Adults-Only Rating for All 22 Episodes",
-    "source_url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPdWdLQ2JYeXl5ZDZFT1RCcGFfVjA3OC00aUlwN29oNnZoQW5oQV9NRjJCY3BTdGxUUWc2UVotbE8tUVVUVUpoRDFSWmVYazhaaWZreTBlaDZSUlVwSkoxWG1XV3lhX2dtMXo3dDExMUVNS19QckpJQ3lpRUwweE9IZnM5aEJDT250OEpSWWlR?oc=5",
-    "source_name": "Google News K-Drama & Film",
-    "raw_text": "Netflix's Tantara Gets Adults-Only Rating for All 22 Episodes\nNetflix's Tantara Gets Adults-Only Rating for All 22 Episodes 조선일보",
-    "entity_keyword": "Tantara",
-    "fact_sheet": [
-      "Fact 1: Netflix's upcoming K-Drama 'Tantara' has been given an adults-only rating for all 22 of its episodes.",
-      "Fact 2: The series is slated for global release on Netflix.",
-      "Fact 3: Global K-Drama fans are closely watching the 22-episode series due to its mature rating and major Netflix backing."
-    ],
-    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Stoneleigh-Tantara_Lodge_-_geograph.org.uk_-_3282660.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "image_urls": [
-      "https://upload.wikimedia.org/wikipedia/commons/0/0e/Stoneleigh-Tantara_Lodge_-_geograph.org.uk_-_3282660.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "https://upload.wikimedia.org/wikipedia/commons/b/b2/Tantara_Lodge_-_geograph.org.uk_-_2063482.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
-    ],
-    "image_items": [
-      {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Stoneleigh-Tantara_Lodge_-_geograph.org.uk_-_3282660.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-        "credit": "Photo: Ian Rob / Wikimedia Commons (CC BY-SA 2.0)"
-      },
-      {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Tantara_Lodge_-_geograph.org.uk_-_2063482.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-        "credit": "Photo: Nigel Mykura / Wikimedia Commons (CC BY-SA 2.0)"
-      }
-    ],
-    "collected_at": "2026-12-12T15:00:17.907990+09:00"
   }
 ]
