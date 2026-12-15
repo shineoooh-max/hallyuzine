@@ -319,11 +319,12 @@ def render_header(
     json_ld: str = ""
 ) -> str:
     tpl = load_template("base_header.html")
-    norm_nav = "home" if active_nav == "home" else (config.normalize_category(active_nav) if active_nav else "")
+    norm_nav = active_nav if active_nav in ("home", "stars") else (config.normalize_category(active_nav) if active_nav else "")
     nav_flags = {
         "<!--{{NAV_HOME_ACTIVE}}-->": "active" if norm_nav == "home" else "",
         "<!--{{NAV_KPOP_ACTIVE}}-->": "active" if norm_nav == "kpop" else "",
         "<!--{{NAV_OTT_ACTIVE}}-->": "active" if norm_nav == "ott" else "",
+        "<!--{{NAV_STARS_ACTIVE}}-->": "active" if norm_nav == "stars" else "",
     }
     if os.path.exists(os.path.join("assets", "logo.svg")):
         logo_html = f'<img src="/assets/logo.svg" alt="{config.SITE_NAME}" class="masthead-logo-img" />'
@@ -698,6 +699,259 @@ def render_lead_story(p: dict) -> str:
     """
 
 
+SEED_STARS_CATALOG = [
+    {
+        "slug": "bts",
+        "name": "BTS",
+        "agency": "HYBE / BIGHIT MUSIC",
+        "field": "K-POP STARS",
+        "keywords": ["bts", "jung kook", "jungkook", "jimin", "suga", "v ", "rm ", "jin ", "j-hope", "arirang"],
+        "bio": (
+            "<p>BTS is the defining seven-member South Korean boy band under BIGHIT MUSIC (HYBE), widely credited with transforming K-Pop from a regional phenomenon into a permanent pillar of the global music industry. Since debuting in 2013, RM, Jin, Suga, j-hope, Jimin, V, and Jung Kook have shattered Billboard Hot 100 and Billboard 200 records while building one of the most mobilized international fanbases in modern pop history, ARMY.</p>"
+            "<p>Across both full-group stadium tours and chart-topping solo eras, BTS has consistently bridged Korean lyricism, hip-hop production, and cinematic world-building. Their global tours—including the record-shattering 'Arirang' run—routinely rank among the highest-grossing live engagements worldwide, turning host cities into immersive cultural festivals.</p>"
+            "<p>Beyond music sales and streaming milestones, the group's cultural footprint spans luxury fashion ambassadorships, art collaborations, and international diplomacy. HALLYUZINE's Seoul Desk tracks every chart milestone, solo release, and stadium tour update shaping BTS's ongoing global chapter.</p>"
+        ),
+    },
+    {
+        "slug": "seventeen",
+        "name": "SEVENTEEN",
+        "agency": "HYBE / PLEDIS Entertainment",
+        "field": "K-POP STARS",
+        "keywords": ["seventeen", "mingyu", "hoshi", "woozi", "scoups", "jeonghan", "wonwoo", "dk ", "seungkwan"],
+        "bio": (
+            "<p>SEVENTEEN is a 13-member self-producing K-Pop powerhouse under PLEDIS Entertainment (HYBE), organized into three specialized units—Hip-Hop, Vocal, and Performance. Debuting in 2015, the group earned international acclaim for writing, composing, and choreographing their own catalog while maintaining razor-sharp synchronized stagecraft.</p>"
+            "<p>In recent years, SEVENTEEN has surged into the upper echelon of global album sellers, setting historic first-week physical sales records and headlining major stadiums across Asia, North America, and Europe. Individual members such as Mingyu, Woozi, and Hoshi have simultaneously expanded the group's reach through solo releases, luxury fashion campaigns, and global festival appearances.</p>"
+            "<p>Backed by their dedicated fandom CARAT, SEVENTEEN continues to balance high-energy pop anthems with intimate unit experiments. Explore all HALLYUZINE dispatches covering SEVENTEEN's comebacks, solo projects, and world tour milestones below.</p>"
+        ),
+    },
+    {
+        "slug": "blackpink",
+        "name": "BLACKPINK",
+        "agency": "YG Entertainment / Solo Labels",
+        "field": "K-POP STARS",
+        "keywords": ["blackpink", "rosé", "rose", "jennie", "lisa", "jisoo", "apt."],
+        "bio": (
+            "<p>BLACKPINK—comprising Jisoo, Jennie, Rosé, and Lisa—stands as the most globally recognizable K-Pop girl group of the streaming era. Debuting under YG Entertainment in 2016, the quartet pioneered a high-fashion, hip-hop-inflected pop identity that broke YouTube subscriber records and made them the first Korean act to headline Coachella.</p>"
+            "<p>While maintaining group activities under YG Entertainment, each member has launched independent solo ventures that dominate Western pop charts, Grammy conversations, and Paris Fashion Week front rows. From Rosé's record-breaking global collaborations to Jennie, Lisa, and Jisoo's solo music and acting expansions, BLACKPINK's influence spans music, cinema, and luxury culture.</p>"
+            "<p>HALLYUZINE follows BLACKPINK's group reunions, solo chart breakthroughs, and global fashion milestones from Seoul to Los Angeles and Paris.</p>"
+        ),
+    },
+    {
+        "slug": "jeon-do-yeon",
+        "name": "Jeon Do-yeon",
+        "agency": "Management SOOP",
+        "field": "MOVIE & OTT ACTORS",
+        "keywords": ["jeon do-yeon", "possible love", "kill boksoon", "blue dragon"],
+        "bio": (
+            "<p>Jeon Do-yeon is one of South Korea's most revered screen actors, celebrated internationally ever since winning Best Actress at the Cannes Film Festival for Lee Chang-dong's 'Secret Sunshine.' Known in Seoul as the 'Queen of Cannes,' she has spent over three decades anchoring both arthouse landmarks and global streaming hits.</p>"
+            "<p>From Netflix's stylized action hit 'Kill Boksoon' to her critically acclaimed reunions with auteur directors—including 'Possible Love' and major Blue Dragon and New York Film Critics Circle honors—Jeon brings unmatched emotional precision to every genre she touches.</p>"
+            "<p>As Korean cinema and OTT originals reach wider English-speaking audiences, Jeon Do-yeon remains a vital bridge between Korea's golden auteur tradition and the global streaming age. Browse HALLYUZINE's latest coverage of her awards, premieres, and upcoming projects below.</p>"
+        ),
+    },
+    {
+        "slug": "song-hye-kyo",
+        "name": "Song Hye-kyo",
+        "agency": "UAA (United Artists Agency)",
+        "field": "MOVIE & OTT ACTORS",
+        "keywords": ["song hye-kyo", "tantara", "the glory", "dark nuns"],
+        "bio": (
+            "<p>Song Hye-kyo is an iconic South Korean actor whose career has shaped multiple generations of the Korean Wave across Asia and the Western streaming market. After defining classic K-Drama melodrama with 'Autumn in My Heart,' 'Full House,' and 'Descendants of the Sun,' she reinvented her screen persona with Netflix's global smash thriller 'The Glory.'</p>"
+            "<p>Her willingness to embrace darker, psychologically complex roles—continuing through high-profile Netflix period drama 'Tantara' alongside Gong Yoo—has cemented her reputation as a prestige powerhouse capable of driving worldwide viewership charts on day one.</p>"
+            "<p>Equally influential in global luxury fashion as a longtime house ambassador, Song Hye-kyo remains one of Seoul's most closely watched screen figures. Read all HALLYUZINE features on her streaming releases and red-carpet appearances below.</p>"
+        ),
+    },
+]
+
+
+def _match_star_posts(star: dict, posts: list[dict]) -> list[dict]:
+    kws = [k.lower() for k in star.get("keywords", [star["name"].lower()])]
+    matched = []
+    for p in posts:
+        hay = f"{p.get('title', '')} {p.get('subtitle', '')} {p.get('raw_title', '')}".lower()
+        if any(kw in hay for kw in kws):
+            matched.append(p)
+    return matched
+
+
+def sync_stars_archive(posts: list[dict], now_kst: datetime) -> list[dict]:
+    """초기 시드 5명 생성 + 이후 1일 최대 MAX_NEW_STARS_PER_DAY(4건) 점진적 축적."""
+    today_str = now_kst.strftime("%Y-%m-%d")
+    stars = load_json(config.STARS_META_PATH, [])
+    existing_slugs = {s["slug"] for s in stars}
+
+    created_today = sum(1 for s in stars if s.get("created_date") == today_str)
+    is_initial_seed = len(stars) == 0
+    limit = 5 if is_initial_seed else config.MAX_NEW_STARS_PER_DAY
+
+    for seed in SEED_STARS_CATALOG:
+        if seed["slug"] in existing_slugs:
+            continue
+        if not is_initial_seed and created_today >= limit:
+            break
+        rel_posts = _match_star_posts(seed, posts)
+        valid_img_post = next((p for p in rel_posts if p.get("image_url") and not _is_default_img(p["image_url"])), None)
+        if not valid_img_post:
+            continue
+        if not is_initial_seed and len(rel_posts) < 2 and int(valid_img_post.get("buzz_score", 0)) < 92:
+            continue
+        stars.append({
+            "slug": seed["slug"],
+            "name": seed["name"],
+            "agency": seed["agency"],
+            "field": seed["field"],
+            "keywords": seed["keywords"],
+            "bio": seed["bio"],
+            "image_url": valid_img_post["image_url"],
+            "image_credit": valid_img_post.get("image_credit", "Photo: Editorial Press"),
+            "created_date": today_str,
+        })
+        existing_slugs.add(seed["slug"])
+        created_today += 1
+        if is_initial_seed and len(stars) >= 5:
+            break
+
+    save_json(config.STARS_META_PATH, stars)
+    return stars
+
+
+def render_featured_talent_box(post: dict, stars: list[dict]) -> str:
+    hay = f"{post.get('title', '')} {post.get('subtitle', '')} {post.get('raw_title', '')}".lower()
+    matched = []
+    for s in stars:
+        if any(kw.lower() in hay for kw in s.get("keywords", [s["name"]])):
+            matched.append(s)
+    if not matched:
+        return ""
+    cards = "\n".join([
+        f"""
+        <a href="/stars/{s['slug']}.html" class="featured-talent-card">
+          <div class="featured-talent-thumb">
+            <img src="{s['image_url']}" alt="{s['name']}" loading="lazy" />
+          </div>
+          <div>
+            <h4 class="featured-talent-name">{s['name']}</h4>
+            <div class="featured-talent-meta">{s['agency']} &bull; {s['field']}</div>
+          </div>
+          <span class="featured-talent-cta">VIEW PROFILE &rarr;</span>
+        </a>
+        """
+        for s in matched[:2]
+    ])
+    return f"""
+    <section class="featured-talent-box" aria-label="Featured Talent">
+      <div class="featured-talent-kicker">FEATURED TALENT</div>
+      <div class="featured-talent-list">
+        {cards}
+      </div>
+    </section>
+    """
+
+
+def build_stars_pages(stars: list[dict], posts: list[dict], issue_date_str: str, current_year: str) -> list[str]:
+    stars_dir = os.path.join(config.OUTPUT_DIR, "stars")
+    os.makedirs(stars_dir, exist_ok=True)
+    sitemap_paths = ["stars/index.html"]
+
+    # 1. 허브 페이지 (/stars/index.html)
+    hub_cards = []
+    for s in stars:
+        rel_cnt = len(_match_star_posts(s, posts))
+        hub_cards.append(f"""
+        <a href="/stars/{s['slug']}.html" class="star-hub-card">
+          <div class="star-hub-thumb">
+            <img src="{s['image_url']}" alt="{s['name']}" loading="lazy" />
+          </div>
+          <div class="star-hub-body">
+            <span class="cat-tag">{s['field']}</span>
+            <h2 class="cat-card-title" style="margin-top:0.35rem;">{s['name']}</h2>
+            <p class="cat-card-excerpt" style="margin-bottom:0.65rem;">{s['agency']}</p>
+            <div class="cat-card-date">{rel_cnt} RELATED STORIES &rarr;</div>
+          </div>
+        </a>
+        """)
+
+    hub_header = render_header(
+        page_title=f"Stars & Agencies — {config.SITE_NAME}",
+        meta_desc="Curated profiles of leading K-Pop stars, global Korean actors, and entertainment agencies.",
+        canonical_url=f"{config.SITE_URL}/stars/index.html",
+        og_type="website",
+        og_image=stars[0]["image_url"] if stars else f"{config.SITE_URL}/assets/logo.png",
+        active_nav="stars",
+        issue_date=issue_date_str,
+    )
+    hub_html = f"""{hub_header}
+<main class="container">
+  <section class="cat-header" style="padding:2rem 1.25rem;border-bottom:var(--border-thick);background:var(--paper-card);">
+    <div style="font-size:0.7rem;font-weight:800;letter-spacing:0.14em;color:var(--accent-red);margin-bottom:0.4rem;">TALENT DIRECTORY</div>
+    <h1 style="font-family:var(--font-serif);font-size:clamp(1.85rem,4vw,2.75rem);font-weight:900;margin:0 0 0.5rem 0;">STARS &amp; AGENCIES</h1>
+    <p style="font-size:0.92rem;color:var(--ink-muted);max-width:640px;margin:0;">Profiles of K-Pop icons, global Korean actors, and major Seoul entertainment houses, updated with every HALLYUZINE dispatch.</p>
+  </section>
+  <section class="stars-hub-grid">
+    {''.join(hub_cards)}
+  </section>
+</main>
+{render_footer(current_year)}
+"""
+    with open(os.path.join(stars_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(hub_html)
+
+    # 2. 개별 스타 프로필 페이지 (/stars/{slug}.html)
+    for s in stars:
+        rel_posts = _match_star_posts(s, posts)
+        rel_cards = "\n".join([
+            f"""
+            <a href="/{p['slug']}" class="rank-row" style="display:grid;grid-template-columns:108px 1fr;gap:1rem;align-items:center;padding:1rem 1.25rem;border-bottom:var(--border-thin);">
+              <div style="aspect-ratio:4/3;overflow:hidden;border:var(--border-thin);background:#111;">
+                <img src="{p['image_url']}" alt="{p['title']}" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
+              </div>
+              <div>
+                <div style="font-size:0.68rem;font-weight:800;color:var(--accent-red);letter-spacing:0.08em;margin-bottom:0.25rem;">{p['category_label']} &bull; BUZZ {p.get('buzz_score', 88)} &bull; {p['published_display']}</div>
+                <h3 style="font-family:var(--font-serif);font-size:1.08rem;font-weight:700;line-height:1.3;margin:0;">{p['title']}</h3>
+              </div>
+            </a>
+            """
+            for p in rel_posts
+        ])
+
+        p_header = render_header(
+            page_title=f"{s['name']} Profile & News — {config.SITE_NAME}",
+            meta_desc=f"{s['name']} ({s['agency']}) profile, career highlights, and latest HALLYUZINE coverage.",
+            canonical_url=f"{config.SITE_URL}/stars/{s['slug']}.html",
+            og_type="profile",
+            og_image=s["image_url"],
+            active_nav="stars",
+            issue_date=issue_date_str,
+        )
+        profile_html = f"""{p_header}
+<main class="container">
+  <section class="star-profile-hero">
+    <figure class="star-profile-photo">
+      <img src="{s['image_url']}" alt="{s['name']}" />
+      <figcaption>{s['image_credit']}</figcaption>
+    </figure>
+    <div class="star-profile-bio">
+      <span class="cat-tag">{s['field']} &bull; {s['agency']}</span>
+      <h1 style="font-family:var(--font-serif);font-size:clamp(2rem,4vw,3rem);font-weight:900;line-height:1.12;margin:0.4rem 0 1.1rem 0;">{s['name']}</h1>
+      {s['bio']}
+    </div>
+  </section>
+  <section aria-label="Related Stories">
+    <div style="padding:0.85rem 1.25rem;border-bottom:var(--border-thin);background:var(--paper-card);display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-family:var(--font-serif);font-size:1rem;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;margin:0;">RELATED STORIES ({len(rel_posts)})</h2>
+      <a href="/stars/index.html" style="font-size:0.7rem;font-weight:800;letter-spacing:0.08em;color:var(--accent-red);">&larr; ALL STARS</a>
+    </div>
+    {rel_cards}
+  </section>
+</main>
+{render_footer(current_year)}
+"""
+        with open(os.path.join(stars_dir, f"{s['slug']}.html"), "w", encoding="utf-8") as f:
+            f.write(profile_html)
+        sitemap_paths.append(f"stars/{s['slug']}.html")
+
+    return sitemap_paths
+
+
 def build_static_pages(issue_date_str: str, current_year: str, og_image: str) -> list[str]:
     slugs = []
     for sp in STATIC_PAGES:
@@ -963,6 +1217,7 @@ def build_site() -> None:
         return
 
     debate = update_weekly_debate(client, posts, now_kst)
+    stars = sync_stars_archive(posts, now_kst)
 
     # 1. 개별 기사 상세 페이지(article.html) 빌드
     article_tpl = load_template("article.html")
@@ -1053,6 +1308,7 @@ def build_site() -> None:
         enriched_body_html = inject_inline_images(processed_body, inline_images, caption_text, post["title"])
         gallery_html = render_photo_gallery(gallery_images, caption_text, post["title"])
         article_poll_html = render_article_poll_widget(post)
+        featured_talent_html = render_featured_talent_box(post, stars)
         sidebar_clash_html = render_clash_widget(debate, variant="sidebar")
 
         page_html = article_tpl
@@ -1070,6 +1326,7 @@ def build_site() -> None:
             "<!--{{ARTICLE_BODY}}-->": enriched_body_html,
             "<!--{{PHOTO_GALLERY}}-->": gallery_html,
             "<!--{{ARTICLE_POLL_BOX}}-->": article_poll_html,
+            "<!--{{FEATURED_TALENT_BOX}}-->": featured_talent_html,
             "<!--{{NEXT_ISSUE_CARD}}-->": next_card_html,
             "<!--{{SIDEBAR_CLASH_WIDGET}}-->": sidebar_clash_html,
             "<!--{{SIDEBAR_RELATED}}-->": sidebar_html,
@@ -1226,13 +1483,15 @@ def build_site() -> None:
     with open(os.path.join(config.OUTPUT_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_html)
 
-    # 4. 구글 서치콘솔·디스커버 필수 정적 페이지 4종 생성
+    # 4. 구글 서치콘솔·디스커버 필수 정적 페이지 4종 + STARS & AGENCIES 아카이브 생성
     static_slugs = build_static_pages(issue_date_str, current_year, p1["image_url"])
+    star_slugs = build_stars_pages(stars, posts, issue_date_str, current_year)
 
     # 5. SEO용 sitemap.xml 및 robots.txt 자동 생성
     urls = [f"{config.SITE_URL}/"]
     urls += [f"{config.SITE_URL}/{c['slug']}" for c in config.CATEGORIES.values()]
     urls += [f"{config.SITE_URL}/{s}" for s in static_slugs]
+    urls += [f"{config.SITE_URL}/{s}" for s in star_slugs]
     urls += [f"{config.SITE_URL}/{p['slug']}" for p in posts]
 
     sitemap_entries = "\n".join([

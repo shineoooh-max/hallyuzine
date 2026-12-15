@@ -53,4 +53,5 @@ jobs:
           git add posts_meta.json dist/
           [ -f curated_queue.json ] && git add curated_queue.json || true
           [ -f weekly_debate.json ] && git add weekly_debate.json || true
+          [ -f stars_meta.json ] && git add stars_meta.json || true
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: publish new HALLYUZINE issue" && git push)

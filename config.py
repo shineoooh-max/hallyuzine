@@ -97,13 +97,13 @@ YOUTUBE_OFFICIAL_FEEDS = [
     },
 ]
 
-# 6. 스카우트 및 HTTP 안전장치 설정 (디폴트 이미지 폴백 0%)
+# 6. 스카우트 및 HTTP 안전장치 설정 (디폴트 이미지 폴백 0%, 워터마크 포함 450px+ 보도사진 허용)
 HTTP_TIMEOUT = 8
 MIN_SCOUT_SCORE = 75
 QUEUE_TTL_HOURS = 24
-MIN_IMAGE_WIDTH = 500
-MIN_IMAGE_HEIGHT = 280
-MIN_IMAGE_BYTES = 12 * 1024
+MIN_IMAGE_WIDTH = 450
+MIN_IMAGE_HEIGHT = 250
+MIN_IMAGE_BYTES = 10 * 1024
 
 # 7. 구글 애드센스 설정
 ADSENSE_CLIENT = "ca-pub-4793184080983542"
@@ -113,9 +113,11 @@ ADSENSE_SLOT_MULTIPLEX_END = "3456789012"
 
 # 8. 발행 및 빌드 제어
 ITEMS_PER_RUN = 1
+MAX_NEW_STARS_PER_DAY = 4
 CURATED_QUEUE_PATH = "curated_queue.json"
 POSTS_META_PATH = "posts_meta.json"
 DEBATE_META_PATH = "weekly_debate.json"
+STARS_META_PATH = "stars_meta.json"
 OUTPUT_DIR = "dist"
 
 

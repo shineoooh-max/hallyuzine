@@ -30,11 +30,21 @@ WEB_HEADERS = {
 }
 
 BLOCKED_IMG_TOKENS = (
-    "logo", "icon", "banner", "ad_", "/ads/", "reporter", "journalist",
-    "profile", "btn", ".svg", ".gif", ".ico", "default", "placeholder",
-    "illustration", "vector", "clipart", "cartoon", "avatar", "sprite",
-    "blank", "pixel", "1x1", "noimage", "loading", "share", "sns"
+    "logo", "icon", "banner", "ad_", "/ads/", "btn_",
+    ".svg", ".gif", ".ico", "default", "placeholder",
+    "illustration", "vector", "clipart", "avatar", "sprite",
+    "blank", "pixel", "1x1", "noimage", "loading"
 )
+
+
+def _img_dedupe_key(url: str) -> tuple[str, str]:
+    clean = (url or "").split("?")[0].strip().lower()
+    fname = os.path.basename(urlsplit(clean).path)
+    # YouTube 동일 영상의 다른 해상도 썸네일 중복 방지
+    m_yt = re.search(r"img\.youtube\.com/vi/([a-z0-9_-]{11})/", clean)
+    if m_yt:
+        return (f"yt:{m_yt.group(1)}", f"yt:{m_yt.group(1)}")
+    return (clean, fname)
 
 
 def is_valid_press_img_candidate(url: str, cls_or_alt: str = "") -> bool:
@@ -143,7 +153,8 @@ def extract_full_article_and_images(article_url: str, source_name: str, max_imag
     """
     full_text = ""
     images: list[dict] = []
-    seen: set[str] = set()
+    seen_urls: set[str] = set()
+    seen_files: set[str] = set()
     clean_src = parser.clean_source_name(source_name) or "Press Desk"
 
     def try_add(raw_url: str, meta_hint: str = "") -> None:
@@ -154,11 +165,13 @@ def extract_full_article_and_images(article_url: str, source_name: str, max_imag
             u = "https:" + u
         if not is_valid_press_img_candidate(u, meta_hint):
             return
-        key = u.split("?")[0]
-        if key in seen:
+        u_key, f_key = _img_dedupe_key(u)
+        if u_key in seen_urls or (f_key and f_key in seen_files):
             return
         if validate_image_url(u):
-            seen.add(key)
+            seen_urls.add(u_key)
+            if f_key:
+                seen_files.add(f_key)
             images.append({
                 "url": u,
                 "caption": f"Photo: {clean_src} (Editorial Press)",
@@ -180,10 +193,10 @@ def extract_full_article_and_images(article_url: str, source_name: str, max_imag
             if meta and meta.get("content"):
                 try_add(meta["content"])
 
-        # 2) 기사 본문 컨테이너 탐색 -> 전체 텍스트 + 본문 내 보도사진 순차 추출
+        # 2) 한국 언론사 본문 컨테이너 탐색 -> 전체 텍스트 + 본문 내 보도사진(워터마크 허용, 450px+) 순차 추출
         body_selectors = [
-            "#articletxt", ".article-body", ".article_txt", ".story-news",
-            ".news_cnt_detail_wrap", ".view_con", ".news-view", "article", "main"
+            "#dic_area", ".article_body", ".news_end", "#articletxt", ".article-body",
+            ".article_txt", ".story-news", ".news_cnt_detail_wrap", ".view_con", ".news-view", "article", "main"
         ]
         container = None
         for sel in body_selectors:
@@ -480,36 +493,55 @@ def run_scout() -> None:
     existing_urls = {p.get("source_url", "") for p in posts} | {q.get("source_url", "") for q in queue}
     existing_titles = [p.get("raw_title", p.get("title", "")) for p in posts] + [q.get("raw_title", "") for q in queue]
 
-    raw_all = []
-    raw_all.extend(fetch_kr_breaking_candidates(existing_urls))
-    raw_all.extend(fetch_youtube_official_candidates(existing_urls))
+    kr_raw = fetch_kr_breaking_candidates(existing_urls)
+    yt_raw = fetch_youtube_official_candidates(existing_urls)
+    raw_all = kr_raw + yt_raw
     clustered = cluster_candidates(raw_all, existing_titles)
-    print(f"[Scout] 1차 수집 {len(raw_all)}건 -> 클러스터링 후 {len(clustered)}건", flush=True)
+    print(f"[Scout] 1차 수집 {len(raw_all)}건 (국문 {len(kr_raw)} + YT {len(yt_raw)}) -> 클러스터링 후 {len(clustered)}건", flush=True)
 
     added = 0
     for cand in clustered[:12]:
         images: list[dict] = []
+        seen_u: set[str] = set()
+        seen_f: set[str] = set()
+
+        def append_unique(item: dict | None) -> None:
+            if not item or len(images) >= 3:
+                return
+            uk, fk = _img_dedupe_key(item["url"])
+            if uk in seen_u or (fk and fk in seen_f):
+                return
+            seen_u.add(uk)
+            if fk:
+                seen_f.add(fk)
+            images.append(item)
+
         if cand.get("video_id"):
-            main_yt = get_youtube_thumbnail(cand["video_id"], cand["source_name"])
-            if main_yt:
-                images.append(main_yt)
+            append_unique(get_youtube_thumbnail(cand["video_id"], cand["source_name"]))
+            # 같은 이슈 한국 언론사 피드에서 실제 보도사진 1~2장 추가 매칭
+            for kr_c in kr_raw:
+                if len(images) >= 3:
+                    break
+                if parser.is_duplicate_topic(cand["raw_title"], [kr_c["raw_title"]]):
+                    _, kr_imgs = extract_full_article_and_images(kr_c["source_url"], kr_c["source_name"], max_images=2)
+                    for ki in kr_imgs:
+                        append_unique(ki)
+            # 그래도 2장 미만이면 같은 공식 채널 내 다른 관련 영상 썸네일 보강
             for peer_vid in cand.get("peer_video_ids", []):
                 if len(images) >= 3:
                     break
-                peer_yt = get_youtube_thumbnail(peer_vid, cand["source_name"])
-                if peer_yt and peer_yt["url"] not in {i["url"] for i in images}:
-                    images.append(peer_yt)
+                append_unique(get_youtube_thumbnail(peer_vid, cand["source_name"]))
         else:
             full_text, art_imgs = extract_full_article_and_images(cand["source_url"], cand["source_name"], max_images=3)
             if full_text and len(full_text) > len(cand["raw_text"]):
                 cand["raw_text"] = full_text
-            images.extend(art_imgs)
+            for ai in art_imgs:
+                append_unique(ai)
 
         # OTT/드라마의 경우 TMDB 공식 스틸컷 추가 확보
         if cand.get("category_hint") == "ott" and len(images) < 2:
             for bd in search_tmdb_backdrops(cand["raw_title"][:40], max_count=3 - len(images)):
-                if bd["url"] not in {i["url"] for i in images}:
-                    images.append(bd)
+                append_unique(bd)
 
         # [발행 게이트키퍼]: 검증 통과한 실제 관련 이미지 최소 2장 미만이면 LLM 호출 전 즉시 Skip!
         if len(images) < 2:
