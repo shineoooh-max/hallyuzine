@@ -140,10 +140,34 @@ def get_biweekly_round_key(now_kst: datetime) -> str:
     return f"{iso_year}-W{iso_week:02d}-{half}"
 
 
+def _is_default_img(url: str) -> bool:
+    low = (url or "").lower()
+    return (not low.startswith("http")) or any(
+        bad in low
+        for bad in (
+            "images.unsplash.com/photo-1514525253161",
+            "images.unsplash.com/photo-1489599849927",
+            "images.unsplash.com/photo-1470229722913",
+            "images.unsplash.com/photo-1493225457124",
+            "images.unsplash.com/photo-1501386761578",
+            "images.unsplash.com/photo-1517604931442",
+            "images.unsplash.com/photo-1478720568477",
+            "images.unsplash.com/photo-1536440136628",
+        )
+    )
+
+
 def update_weekly_debate(client: genai.Client, posts: list[dict], now_kst: datetime) -> dict:
     round_key = get_biweekly_round_key(now_kst)
     existing = load_json(config.DEBATE_META_PATH, {})
-    if existing.get("week_key") == round_key and existing.get("option_a_label") and existing.get("option_b_label"):
+    if (
+        existing.get("week_key") == round_key
+        and existing.get("option_a_label")
+        and existing.get("option_b_label")
+        and not _is_default_img(existing.get("option_a_img", ""))
+        and not _is_default_img(existing.get("option_b_img", ""))
+        and existing.get("option_a_img") != existing.get("option_b_img")
+    ):
         return existing
 
     if not posts:
