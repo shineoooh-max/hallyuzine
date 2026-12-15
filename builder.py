@@ -814,6 +814,66 @@ def sync_stars_archive(posts: list[dict], now_kst: datetime) -> list[dict]:
     return stars
 
 
+STAR_IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def find_local_star_image(base_name: str) -> str | None:
+    """assets/stars/ 폴더에서 base_name + (.jpg/.jpeg/.png/.webp) 실제 파일 탐색."""
+    stars_assets_dir = os.path.join("assets", "stars")
+    if not os.path.isdir(stars_assets_dir):
+        return None
+    for ext in STAR_IMAGE_EXTS:
+        fname = f"{base_name}{ext}"
+        if os.path.isfile(os.path.join(stars_assets_dir, fname)):
+            return f"/assets/stars/{fname}"
+    return None
+
+
+def resolve_star_main_image(star: dict) -> tuple[str, str]:
+    """로컬 assets/stars/{slug}.(jpg|png|webp) 최우선, 없으면 stars_meta.json 폴백."""
+    local_url = find_local_star_image(star["slug"])
+    if local_url:
+        return local_url, "Photo: Official Agency Archive"
+    return star["image_url"], star.get("image_credit", "Photo: Editorial Press")
+
+
+def inject_star_sub_images(bio_html: str, slug: str, star_name: str) -> str:
+    """
+    assets/stars/{slug}-1 ~ {slug}-5 중 실제 존재하는 파일만 단락(</p>) 뒤에 순서대로 삽입.
+    문단 수보다 이미지가 많으면 본문 끝 바로 아래에 순서대로 배치.
+    존재하지 않는 슬롯은 아예 렌더링하지 않으며, onerror 이중 안전장치 적용.
+    """
+    existing_subs: list[str] = []
+    for idx in range(1, 6):
+        found = find_local_star_image(f"{slug}-{idx}")
+        if found:
+            existing_subs.append(found)
+    if not existing_subs:
+        return bio_html
+
+    def make_sub_fig(img_url: str) -> str:
+        return (
+            f'\n<figure class="article-inline-media">'
+            f'<img src="{img_url}" alt="{star_name}" loading="lazy" '
+            f'onerror="this.closest(\'figure\').style.display=\'none\'" />'
+            f'<figcaption><span class="fig-caption-text">Photo: Official Agency Archive</span></figcaption>'
+            f'</figure>\n'
+        )
+
+    p_ends = list(re.finditer(r"</p>", bio_html, re.IGNORECASE))
+    in_body_count = min(len(p_ends), len(existing_subs))
+    result = bio_html
+    for match, img_u in reversed(list(zip(p_ends[:in_body_count], existing_subs[:in_body_count]))):
+        pos = match.end()
+        result = result[:pos] + make_sub_fig(img_u) + result[pos:]
+
+    # 문단 수보다 남은 서브 이미지는 본문 끝 바로 아래에 순서대로 배치
+    for extra_u in existing_subs[in_body_count:]:
+        result += make_sub_fig(extra_u)
+
+    return result
+
+
 def render_featured_talent_box(post: dict, stars: list[dict]) -> str:
     hay = f"{post.get('title', '')} {post.get('subtitle', '')} {post.get('raw_title', '')}".lower()
     matched = []
@@ -822,11 +882,13 @@ def render_featured_talent_box(post: dict, stars: list[dict]) -> str:
             matched.append(s)
     if not matched:
         return ""
-    cards = "\n".join([
-        f"""
+    cards_list = []
+    for s in matched[:2]:
+        main_img, _ = resolve_star_main_image(s)
+        cards_list.append(f"""
         <a href="/stars/{s['slug']}.html" class="featured-talent-card">
           <div class="featured-talent-thumb">
-            <img src="{s['image_url']}" alt="{s['name']}" loading="lazy" />
+            <img src="{main_img}" alt="{s['name']}" loading="lazy" />
           </div>
           <div>
             <h4 class="featured-talent-name">{s['name']}</h4>
@@ -834,9 +896,8 @@ def render_featured_talent_box(post: dict, stars: list[dict]) -> str:
           </div>
           <span class="featured-talent-cta">VIEW PROFILE &rarr;</span>
         </a>
-        """
-        for s in matched[:2]
-    ])
+        """)
+    cards = "\n".join(cards_list)
     return f"""
     <section class="featured-talent-box" aria-label="Featured Talent">
       <div class="featured-talent-kicker">FEATURED TALENT</div>
@@ -856,10 +917,11 @@ def build_stars_pages(stars: list[dict], posts: list[dict], issue_date_str: str,
     hub_cards = []
     for s in stars:
         rel_cnt = len(_match_star_posts(s, posts))
+        main_img, _ = resolve_star_main_image(s)
         hub_cards.append(f"""
         <a href="/stars/{s['slug']}.html" class="star-hub-card">
           <div class="star-hub-thumb">
-            <img src="{s['image_url']}" alt="{s['name']}" loading="lazy" />
+            <img src="{main_img}" alt="{s['name']}" loading="lazy" />
           </div>
           <div class="star-hub-body">
             <span class="cat-tag">{s['field']}</span>
@@ -870,12 +932,13 @@ def build_stars_pages(stars: list[dict], posts: list[dict], issue_date_str: str,
         </a>
         """)
 
+    first_star_img = resolve_star_main_image(stars[0])[0] if stars else f"{config.SITE_URL}/assets/logo.png"
     hub_header = render_header(
         page_title=f"Stars & Agencies — {config.SITE_NAME}",
         meta_desc="Curated profiles of leading K-Pop stars, global Korean actors, and entertainment agencies.",
         canonical_url=f"{config.SITE_URL}/stars/index.html",
         og_type="website",
-        og_image=stars[0]["image_url"] if stars else f"{config.SITE_URL}/assets/logo.png",
+        og_image=first_star_img,
         active_nav="stars",
         issue_date=issue_date_str,
     )
@@ -898,6 +961,8 @@ def build_stars_pages(stars: list[dict], posts: list[dict], issue_date_str: str,
     # 2. 개별 스타 프로필 페이지 (/stars/{slug}.html)
     for s in stars:
         rel_posts = _match_star_posts(s, posts)
+        main_img, main_credit = resolve_star_main_image(s)
+        enriched_bio = inject_star_sub_images(s["bio"], s["slug"], s["name"])
         rel_cards = "\n".join([
             f"""
             <a href="/{p['slug']}" class="rank-row" style="display:grid;grid-template-columns:108px 1fr;gap:1rem;align-items:center;padding:1rem 1.25rem;border-bottom:var(--border-thin);">
@@ -918,7 +983,7 @@ def build_stars_pages(stars: list[dict], posts: list[dict], issue_date_str: str,
             meta_desc=f"{s['name']} ({s['agency']}) profile, career highlights, and latest HALLYUZINE coverage.",
             canonical_url=f"{config.SITE_URL}/stars/{s['slug']}.html",
             og_type="profile",
-            og_image=s["image_url"],
+            og_image=main_img if main_img.startswith("http") else f"{config.SITE_URL}{main_img}",
             active_nav="stars",
             issue_date=issue_date_str,
         )
@@ -926,13 +991,13 @@ def build_stars_pages(stars: list[dict], posts: list[dict], issue_date_str: str,
 <main class="container">
   <section class="star-profile-hero">
     <figure class="star-profile-photo">
-      <img src="{s['image_url']}" alt="{s['name']}" />
-      <figcaption>{s['image_credit']}</figcaption>
+      <img src="{main_img}" alt="{s['name']}" />
+      <figcaption>{main_credit}</figcaption>
     </figure>
     <div class="star-profile-bio">
       <span class="cat-tag">{s['field']} &bull; {s['agency']}</span>
       <h1 style="font-family:var(--font-serif);font-size:clamp(2rem,4vw,3rem);font-weight:900;line-height:1.12;margin:0.4rem 0 1.1rem 0;">{s['name']}</h1>
-      {s['bio']}
+      {enriched_bio}
     </div>
   </section>
   <section aria-label="Related Stories">
