@@ -279,9 +279,9 @@ def resolve_verified_images(
             seen.add(key)
             verified.append({"url": u, "credit": credit})
 
-    # 유튜브 공식 채널 RSS 항목: 외부 검색 절대 금지, yt:videoId 썸네일만 강제 사용
-    if not video_id and article_url and "youtube.com/watch" in article_url:
-        m_vid = re.search(r"[?&]v=([A-Za-z0-9_-]{11})", article_url)
+    # 유튜브 공식 채널 RSS 항목(watch & shorts): 외부 검색 절대 금지, yt:videoId 썸네일만 강제 사용
+    if not video_id and article_url and "youtube.com/" in article_url:
+        m_vid = re.search(r"(?:[?&]v=|/shorts/)([A-Za-z0-9_-]{11})", article_url)
         if m_vid:
             video_id = m_vid.group(1)
 
