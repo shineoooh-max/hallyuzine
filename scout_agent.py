@@ -1,5 +1,6 @@
 """
-scout_agent.py - 한국 1차 속보 RSS + 공식 YouTube RSS 수집, 다중 매체 클러스터링 & 디폴트 이미지 제로(0) 게이트키퍼
+scout_agent.py - 한국 1차 속보 RSS + 공식 YouTube RSS 수집, 원문 전체 본문 + 다중 보도사진(최소 2장) 게이트키퍼
+(외부 인물 검색 및 디폴트 이미지 폴백 완전 제거)
 """
 
 import os
@@ -28,30 +29,19 @@ WEB_HEADERS = {
     "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
-WIKI_HEADERS = {
-    "User-Agent": "HallyuzineEditorialBot/2.0 (https://hallyuzine.com; hallyuzine@gmail.com)",
-    "Accept": "application/json",
-}
-
-KNOWN_DEFAULT_IMAGE_PATTERNS = (
-    "images.unsplash.com/photo-1514525253161",
-    "images.unsplash.com/photo-1489599849927",
-    "images.unsplash.com/photo-1470229722913",
-    "images.unsplash.com/photo-1493225457124",
-    "images.unsplash.com/photo-1501386761578",
-    "images.unsplash.com/photo-1517604931442",
-    "images.unsplash.com/photo-1478720568477",
-    "images.unsplash.com/photo-1536440136628",
+BLOCKED_IMG_TOKENS = (
+    "logo", "icon", "banner", "ad_", "/ads/", "reporter", "journalist",
+    "profile", "btn", ".svg", ".gif", ".ico", "default", "placeholder",
+    "illustration", "vector", "clipart", "cartoon", "avatar", "sprite",
+    "blank", "pixel", "1x1", "noimage", "loading", "share", "sns"
 )
 
 
-def is_default_or_invalid_image(url: str) -> bool:
+def is_valid_press_img_candidate(url: str, cls_or_alt: str = "") -> bool:
     if not url or not url.startswith("http"):
-        return True
-    low = url.lower()
-    if any(p in low for p in KNOWN_DEFAULT_IMAGE_PATTERNS):
-        return True
-    return not parser._is_valid_press_image(url)
+        return False
+    low = f"{url} {cls_or_alt}".lower()
+    return not any(tok in low for tok in BLOCKED_IMG_TOKENS)
 
 
 def encode_iri(url: str) -> str:
@@ -114,23 +104,22 @@ def get_image_dimensions(data: bytes) -> tuple[int, int]:
     return 0, 0
 
 
-def validate_image_url(url: str) -> bool:
-    """200 OK, 비실사/디폴트 제외, 용량 >= 12KB, 가로 >= 500px, 세로 >= 280px 검증."""
-    if is_default_or_invalid_image(url):
+def validate_image_url(url: str, min_width: int = config.MIN_IMAGE_WIDTH) -> bool:
+    """200 OK, 비실사/로고 제외, 용량 >= 12KB, 가로 >= 500px 검증."""
+    if not is_valid_press_img_candidate(url):
         return False
-    hdr = WIKI_HEADERS if "wikimedia.org" in url.lower() else WEB_HEADERS
     try:
-        status, data = http_get_bytes(url, headers=hdr, max_bytes=3_000_000)
+        status, data = http_get_bytes(url, headers=WEB_HEADERS, max_bytes=3_000_000)
         if status != 200 or len(data) < config.MIN_IMAGE_BYTES:
             return False
         w, h = get_image_dimensions(data)
-        return w >= config.MIN_IMAGE_WIDTH and h >= config.MIN_IMAGE_HEIGHT
+        return w >= min_width and h >= config.MIN_IMAGE_HEIGHT
     except Exception:
         return False
 
 
-def get_youtube_thumbnail_item(video_id: str, channel_name: str) -> dict | None:
-    """유튜브 RSS 썸네일 절대 우선: maxresdefault.jpg -> hqdefault.jpg (외부 검색 금지)."""
+def get_youtube_thumbnail(video_id: str, channel_name: str) -> dict | None:
+    """YouTube 공식 채널 영상 썸네일 (maxresdefault -> hqdefault)."""
     if not video_id:
         return None
     for variant in ("maxresdefault.jpg", "hqdefault.jpg"):
@@ -140,93 +129,93 @@ def get_youtube_thumbnail_item(video_id: str, channel_name: str) -> dict | None:
             if status == 200 and len(data) >= 8_000:
                 return {
                     "url": u,
-                    "credit": f"Photo: {channel_name} / YouTube Official",
+                    "caption": f"Photo: {channel_name} / YouTube Official",
                 }
         except Exception:
             continue
     return None
 
 
-WIKI_BLOCKED_META_KEYWORDS = (
-    "sport", "tennis", "football", "soccer", "baseball", "basketball",
-    "volleyball", "golf", "olympic", "politician", "athlete", "championship",
-    "tournament", "badminton", "swimming", "boxing", "wrestling", "cycling",
-    "hockey", "marathon", "stadium", "parliament", "minister", "senator"
-)
-
-
-def search_wikimedia_commons_images(keyword: str, max_count: int = 2, category: str = "kpop") -> list[dict]:
-    """3순위: Wikimedia Commons API (동명이인 스포츠/정치 차단 + K-pop/South Korean 키워드 결합)."""
-    if not keyword:
-        return []
-    kw_low = keyword.lower()
-    if not any(t in kw_low for t in ("k-pop", "kpop", "singer", "actor", "actress", "drama", "film", "bts", "seventeen", "blackpink")):
-        suffix = "K-pop OR South Korean singer" if category == "kpop" else "South Korean actor"
-        search_q = f"{keyword} {suffix}"
-    else:
-        search_q = keyword
-
-    url = (
-        "https://commons.wikimedia.org/w/api.php?action=query&generator=search"
-        f"&gsrnamespace=6&gsrlimit=12&gsrsearch={quote(search_q)}"
-        "&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1200&format=json"
-    )
-    results: list[dict] = []
+def extract_full_article_and_images(article_url: str, source_name: str, max_images: int = 3) -> tuple[str, list[dict]]:
+    """
+    [A. 한국 언론사 RSS 기사]
+    원문 HTML을 직접 파싱해 (1) 한국어 전체 본문 텍스트와 (2) og:image + 본문 보도사진 최대 3장 추출.
+    """
+    full_text = ""
+    images: list[dict] = []
     seen: set[str] = set()
+    clean_src = parser.clean_source_name(source_name) or "Press Desk"
+
+    def try_add(raw_url: str, meta_hint: str = "") -> None:
+        if len(images) >= max_images:
+            return
+        u = (raw_url or "").strip()
+        if u.startswith("//"):
+            u = "https:" + u
+        if not is_valid_press_img_candidate(u, meta_hint):
+            return
+        key = u.split("?")[0]
+        if key in seen:
+            return
+        if validate_image_url(u):
+            seen.add(key)
+            images.append({
+                "url": u,
+                "caption": f"Photo: {clean_src} (Editorial Press)",
+            })
+
+    if not article_url:
+        return full_text, images
+
     try:
-        status, raw = http_get_bytes(url, headers=WIKI_HEADERS, max_bytes=400_000)
+        status, raw = http_get_bytes(article_url, headers=parser.HEADERS, max_bytes=900_000)
         if status != 200:
-            return []
-        payload = json.loads(raw.decode("utf-8", errors="ignore"))
-        pages = (payload.get("query") or {}).get("pages") or {}
-        for page in pages.values():
-            if len(results) >= max_count:
+            return full_text, images
+        html = raw.decode("utf-8", errors="ignore")
+        soup = BeautifulSoup(html, "html.parser")
+
+        # 1) og:image (1번 대표 이미지)
+        for attr_name, attr_val in [("property", "og:image"), ("name", "twitter:image")]:
+            meta = soup.find("meta", attrs={attr_name: attr_val})
+            if meta and meta.get("content"):
+                try_add(meta["content"])
+
+        # 2) 기사 본문 컨테이너 탐색 -> 전체 텍스트 + 본문 내 보도사진 순차 추출
+        body_selectors = [
+            "#articletxt", ".article-body", ".article_txt", ".story-news",
+            ".news_cnt_detail_wrap", ".view_con", ".news-view", "article", "main"
+        ]
+        container = None
+        for sel in body_selectors:
+            el = soup.select_one(sel)
+            if el is not None:
+                container = el
                 break
-            infos = page.get("imageinfo") or []
-            if not infos:
-                continue
-            info = infos[0]
-            img_url = (info.get("thumburl") or info.get("url") or "").strip()
-            width = int(info.get("thumbwidth") or info.get("width") or 0)
-            height = int(info.get("thumbheight") or info.get("height") or 0)
-            if width < config.MIN_IMAGE_WIDTH or height < config.MIN_IMAGE_HEIGHT:
-                continue
-            page_title = page.get("title", "")
-            if not parser._is_valid_press_image(img_url, page_title):
-                continue
-            meta = info.get("extmetadata") or {}
-            # 동명이인 스포츠·정치인 이미지 원천 차단
-            meta_blob = " ".join([
-                page_title,
-                str((meta.get("ImageDescription") or {}).get("value", "")),
-                str((meta.get("Categories") or {}).get("value", "")),
-                str((meta.get("ObjectName") or {}).get("value", "")),
-            ]).lower()
-            if any(bad in meta_blob for bad in WIKI_BLOCKED_META_KEYWORDS):
-                continue
-            lic_raw = str((meta.get("LicenseShortName") or {}).get("value", "")).strip()
-            lic_low = lic_raw.lower()
-            if not any(ok in lic_low for ok in ("cc by", "cc-by", "cc0", "public domain", "pd")):
-                continue
-            artist_html = str((meta.get("Artist") or {}).get("value", "")).strip()
-            artist = BeautifulSoup(artist_html, "html.parser").get_text(" ", strip=True)
-            artist = re.sub(r"\s+", " ", artist)[:45].strip() or "Wikimedia Contributor"
-            key = img_url.split("?")[0]
-            if key in seen:
-                continue
-            if validate_image_url(img_url):
-                seen.add(key)
-                results.append({
-                    "url": img_url,
-                    "credit": f"Photo: {artist} / Wikimedia Commons ({lic_raw or 'CC BY-SA'})",
-                })
+        if container is None:
+            container = soup.body or soup
+
+        # 본문 텍스트 추출 (script/style 제거)
+        for bad in container.select("script, style, nav, footer, aside"):
+            bad.decompose()
+        paragraphs = [p.get_text(" ", strip=True) for p in container.find_all("p") if len(p.get_text(strip=True)) >= 15]
+        full_text = "\n".join(paragraphs)[:3500] if paragraphs else container.get_text(" ", strip=True)[:3500]
+
+        # 본문 <img> 순차 추출
+        for img in container.find_all("img"):
+            if len(images) >= max_images:
+                break
+            src = img.get("data-src") or img.get("data-original") or img.get("src") or ""
+            cls_str = " ".join(img.get("class") or [])
+            alt_str = img.get("alt") or ""
+            try_add(src, f"{cls_str} {alt_str}")
     except Exception as e:
-        print(f"[Scout] Wikimedia Commons 검색 스킵 ({keyword}): {e}", flush=True)
-    return results
+        print(f"[Scout] 원문 파싱 오류 ({article_url}): {e}", flush=True)
+
+    return full_text, images
 
 
-def search_tmdb_images(keyword: str, max_count: int = 2) -> list[dict]:
-    """3순위: TMDB_API_KEY 존재 시 드라마/영화 공식 스틸컷 검색."""
+def search_tmdb_backdrops(keyword: str, max_count: int = 3) -> list[dict]:
+    """[C. OTT/드라마/영화] TMDB_API_KEY 존재 시 공식 backdrops 스틸컷 최대 3장 확보."""
     api_key = os.environ.get("TMDB_API_KEY", "").strip()
     if not api_key or not keyword:
         return []
@@ -237,85 +226,28 @@ def search_tmdb_images(keyword: str, max_count: int = 2) -> list[dict]:
         if status != 200:
             return []
         payload = json.loads(raw.decode("utf-8", errors="ignore"))
-        for item in payload.get("results", [])[:4]:
-            if len(results) >= max_count:
-                break
-            path = item.get("backdrop_path") or item.get("poster_path")
-            if path:
-                img_url = f"https://image.tmdb.org/t/p/w1280{path}"
-                if validate_image_url(img_url):
-                    results.append({
-                        "url": img_url,
-                        "credit": "Photo: TMDB (Editorial Press)",
-                    })
+        for item in payload.get("results", [])[:3]:
+            media_type = item.get("media_type")
+            item_id = item.get("id")
+            if media_type in ("tv", "movie") and item_id:
+                img_api = f"https://api.themoviedb.org/3/{media_type}/{item_id}/images?api_key={quote(api_key)}"
+                st2, raw2 = http_get_bytes(img_api, headers=WEB_HEADERS, max_bytes=250_000)
+                if st2 == 200:
+                    img_data = json.loads(raw2.decode("utf-8", errors="ignore"))
+                    for bd in img_data.get("backdrops", [])[:max_count]:
+                        fp = bd.get("file_path")
+                        if fp:
+                            u = f"https://image.tmdb.org/t/p/w1280{fp}"
+                            if validate_image_url(u):
+                                results.append({"url": u, "caption": "Photo: TMDB Official Still (Editorial Press)"})
+                                if len(results) >= max_count:
+                                    return results
     except Exception as e:
         print(f"[Scout] TMDB 검색 스킵 ({keyword}): {e}", flush=True)
     return results
 
 
-def resolve_verified_images(
-    article_url: str,
-    source_name: str,
-    entity_keyword: str = "",
-    video_id: str = "",
-    seed_images: list[str] | None = None,
-) -> list[dict]:
-    """
-    디폴트 이미지 제로(0) 게이트키퍼 (최대 2장: 대표 1장 + 본문 중간 1장):
-    1순위: 국문 원문 기사 og:image 또는 본문 고화질 <img>
-    2순위: YouTube 공식 채널 썸네일 (maxresdefault -> hqdefault)
-    3순위: Wikimedia Commons API (CC BY / CC BY-SA / PD) 또는 TMDB API
-    1~3순위 모두 실패 시 빈 리스트([]) 반환 -> 해당 기사 발행 Skip!
-    """
-    verified: list[dict] = []
-    seen: set[str] = set()
-    clean_src = parser.clean_source_name(source_name) or "Press Desk"
-
-    def add_item(u: str, credit: str) -> None:
-        if len(verified) >= 2:
-            return
-        key = (u or "").split("?")[0]
-        if key and key not in seen:
-            seen.add(key)
-            verified.append({"url": u, "credit": credit})
-
-    # 유튜브 공식 채널 RSS 항목(watch & shorts): 외부 검색 절대 금지, yt:videoId 썸네일만 강제 사용
-    if not video_id and article_url and "youtube.com/" in article_url:
-        m_vid = re.search(r"(?:[?&]v=|/shorts/)([A-Za-z0-9_-]{11})", article_url)
-        if m_vid:
-            video_id = m_vid.group(1)
-
-    if video_id:
-        yt_item = get_youtube_thumbnail_item(video_id, clean_src)
-        return [yt_item] if yt_item else []
-
-    # 1순위: 국문 원문 기사 og:image / 본문 고화질 <img> 최우선
-    raw_pool: list[str] = []
-    for u in (seed_images or []):
-        if u and u not in raw_pool:
-            raw_pool.append(u)
-    if article_url:
-        for u in parser.extract_article_images(article_url, max_images=5, timeout=TIMEOUT):
-            if u not in raw_pool:
-                raw_pool.append(u)
-    for u in raw_pool:
-        if len(verified) >= 2:
-            break
-        if validate_image_url(u):
-            add_item(u, f"Photo: {clean_src} (Editorial Press)")
-
-    # 3순위: Wikimedia Commons / TMDB (국문 원문 이미지가 전혀 없을 때만)
-    if len(verified) == 0 and entity_keyword:
-        for item in search_wikimedia_commons_images(entity_keyword, max_count=2):
-            add_item(item["url"], item["credit"])
-        if len(verified) < 2:
-            for item in search_tmdb_images(entity_keyword, max_count=2 - len(verified)):
-                add_item(item["url"], item["credit"])
-
-    return verified
-
-
-def fetch_kr_breaking_candidates(existing_urls: set, seen_titles: list[str]) -> list[dict]:
+def fetch_kr_breaking_candidates(existing_urls: set) -> list[dict]:
     """한국 1차 속보 RSS 풀 수집."""
     items_out: list[dict] = []
     for feed in config.KR_BREAKING_RSS_FEEDS:
@@ -347,28 +279,15 @@ def fetch_kr_breaking_candidates(existing_urls: set, seen_titles: list[str]) -> 
                 continue
 
             desc_raw = desc_el.text if (desc_el is not None and desc_el.text) else ""
-            soup = BeautifulSoup(desc_raw, "html.parser")
-            clean_desc = soup.get_text(" ", strip=True)
-            raw_text = f"{raw_title}\n{clean_desc}".strip()
-            if len(raw_text) < 20:
-                continue
-
-            seed_imgs = []
-            for elem in item.iter():
-                tag = elem.tag.lower()
-                if tag.endswith("content") or tag.endswith("thumbnail") or tag.endswith("enclosure"):
-                    u = elem.attrib.get("url", "").strip()
-                    if u.startswith("http"):
-                        seed_imgs.append(u)
-
+            clean_desc = BeautifulSoup(desc_raw, "html.parser").get_text(" ", strip=True)
             items_out.append({
                 "category_hint": config.normalize_category(parser.classify_category(raw_title, clean_desc)),
                 "raw_title": raw_title,
                 "source_url": link,
                 "source_name": source_name,
-                "raw_text": raw_text[:2200],
+                "raw_text": f"{raw_title}\n{clean_desc}".strip()[:2200],
                 "video_id": "",
-                "seed_images": seed_imgs[:3],
+                "peer_video_ids": [],
                 "cluster_count": 1,
             })
             picked += 1
@@ -377,7 +296,7 @@ def fetch_kr_breaking_candidates(existing_urls: set, seen_titles: list[str]) -> 
 
 
 def fetch_youtube_official_candidates(existing_urls: set) -> list[dict]:
-    """엔터 공식 YouTube 채널 RSS 수집."""
+    """엔터 공식 YouTube 채널 RSS 수집 (같은 피드 내 관련 영상 ID 함께 보존)."""
     items_out: list[dict] = []
     ns = {
         "atom": "http://www.w3.org/2005/Atom",
@@ -394,8 +313,16 @@ def fetch_youtube_official_candidates(existing_urls: set) -> list[dict]:
             print(f"[Scout] YouTube RSS 오류 ({source_name}): {e}", flush=True)
             continue
 
+        entries = root.findall("atom:entry", ns)[:8]
+        all_vids = []
+        for e in entries:
+            v_el = e.find("yt:videoId", ns)
+            t_el = e.find("atom:title", ns)
+            if v_el is not None and v_el.text and t_el is not None and t_el.text:
+                all_vids.append((v_el.text.strip(), t_el.text.strip()))
+
         picked = 0
-        for entry in root.findall("atom:entry", ns)[:5]:
+        for entry in entries[:5]:
             if picked >= 2:
                 break
             title_el = entry.find("atom:title", ns)
@@ -410,6 +337,11 @@ def fetch_youtube_official_candidates(existing_urls: set) -> list[dict]:
             if link in existing_urls:
                 continue
 
+            # 같은 피드 내 동일 아티스트/작품의 티저·관련 영상 ID 탐색
+            peers = [
+                vid for vid, ttl in all_vids
+                if vid != video_id and parser.is_duplicate_topic(raw_title, [ttl])
+            ]
             items_out.append({
                 "category_hint": feed["category_hint"],
                 "raw_title": f"[{source_name}] {raw_title}",
@@ -417,7 +349,7 @@ def fetch_youtube_official_candidates(existing_urls: set) -> list[dict]:
                 "source_name": source_name,
                 "raw_text": f"Official release from {source_name}: {raw_title}",
                 "video_id": video_id,
-                "seed_images": [],
+                "peer_video_ids": peers[:2],
                 "cluster_count": 1,
             })
             picked += 1
@@ -426,7 +358,6 @@ def fetch_youtube_official_candidates(existing_urls: set) -> list[dict]:
 
 
 def cluster_candidates(raw_candidates: list[dict], existing_titles: list[str]) -> list[dict]:
-    """다중 매체 동시 보도 이슈를 클러스터링해 cluster_count(버즈 가산) 산정."""
     clustered: list[dict] = []
     for cand in raw_candidates:
         if parser.is_duplicate_topic(cand["raw_title"], existing_titles):
@@ -456,7 +387,7 @@ Return ONLY valid JSON:
 {{
   "score": 85,
   "category": "kpop or ott",
-  "entity_keyword": "Primary group name, idol name, drama title, or film title in English for Wikimedia/TMDB photo lookup",
+  "entity_keyword": "Primary group name, drama title, or film title in English for TMDB lookup",
   "fact_sheet": [
     "Fact 1: Concrete event, release date, chart number, or platform",
     "Fact 2: Key artists, cast, director, or agency involved",
@@ -503,7 +434,8 @@ def prune_expired_queue(queue: list[dict], now_kst: datetime) -> list[dict]:
     cutoff = now_kst - timedelta(hours=config.QUEUE_TTL_HOURS)
     fresh = []
     for item in queue:
-        if not item.get("image_url") or is_default_or_invalid_image(item.get("image_url", "")):
+        imgs = item.get("images") or []
+        if len(imgs) < 2:
             continue
         ts = item.get("collected_at", "")
         try:
@@ -549,21 +481,40 @@ def run_scout() -> None:
     existing_titles = [p.get("raw_title", p.get("title", "")) for p in posts] + [q.get("raw_title", "") for q in queue]
 
     raw_all = []
-    raw_all.extend(fetch_kr_breaking_candidates(existing_urls, existing_titles))
+    raw_all.extend(fetch_kr_breaking_candidates(existing_urls))
     raw_all.extend(fetch_youtube_official_candidates(existing_urls))
     clustered = cluster_candidates(raw_all, existing_titles)
     print(f"[Scout] 1차 수집 {len(raw_all)}건 -> 클러스터링 후 {len(clustered)}건", flush=True)
 
     added = 0
     for cand in clustered[:12]:
-        # LLM 호출 전 1·2순위 이미지 선(先)확보 시도
-        pre_images = resolve_verified_images(
-            cand["source_url"],
-            cand["source_name"],
-            entity_keyword="",
-            video_id=cand.get("video_id", ""),
-            seed_images=cand.get("seed_images"),
-        )
+        images: list[dict] = []
+        if cand.get("video_id"):
+            main_yt = get_youtube_thumbnail(cand["video_id"], cand["source_name"])
+            if main_yt:
+                images.append(main_yt)
+            for peer_vid in cand.get("peer_video_ids", []):
+                if len(images) >= 3:
+                    break
+                peer_yt = get_youtube_thumbnail(peer_vid, cand["source_name"])
+                if peer_yt and peer_yt["url"] not in {i["url"] for i in images}:
+                    images.append(peer_yt)
+        else:
+            full_text, art_imgs = extract_full_article_and_images(cand["source_url"], cand["source_name"], max_images=3)
+            if full_text and len(full_text) > len(cand["raw_text"]):
+                cand["raw_text"] = full_text
+            images.extend(art_imgs)
+
+        # OTT/드라마의 경우 TMDB 공식 스틸컷 추가 확보
+        if cand.get("category_hint") == "ott" and len(images) < 2:
+            for bd in search_tmdb_backdrops(cand["raw_title"][:40], max_count=3 - len(images)):
+                if bd["url"] not in {i["url"] for i in images}:
+                    images.append(bd)
+
+        # [발행 게이트키퍼]: 검증 통과한 실제 관련 이미지 최소 2장 미만이면 LLM 호출 전 즉시 Skip!
+        if len(images) < 2:
+            print(f"[Scout] 이미지 {len(images)}장 (최소 2장 미달) 스킵: {cand['raw_title']}", flush=True)
+            continue
 
         verdict = evaluate_candidate(client, cand)
         if not verdict:
@@ -571,18 +522,6 @@ def run_scout() -> None:
         score = verdict["score"]
         if score < config.MIN_SCOUT_SCORE:
             print(f"[Scout] 탈락 ({score}점): {cand['raw_title']}", flush=True)
-            continue
-
-        # 1·2순위 이미지가 없었으면 3순위(Wikimedia / TMDB)로 최종 확보 시도
-        image_items = pre_images or resolve_verified_images(
-            cand["source_url"],
-            cand["source_name"],
-            entity_keyword=verdict["entity_keyword"],
-            video_id=cand.get("video_id", ""),
-            seed_images=cand.get("seed_images"),
-        )
-        if not image_items:
-            print(f"[Scout] 이미지 확보 실패로 스킵 (디폴트 이미지 제로 원칙): {cand['raw_title']}", flush=True)
             continue
 
         clean_src = parser.clean_source_name(cand["source_name"])
@@ -596,13 +535,13 @@ def run_scout() -> None:
             "raw_text": cand["raw_text"],
             "entity_keyword": verdict["entity_keyword"],
             "fact_sheet": verdict["fact_sheet"],
-            "image_url": image_items[0]["url"],
-            "image_urls": [it["url"] for it in image_items[:2]],
-            "image_items": image_items[:2],
+            "images": images[:3],
+            "image_url": images[0]["url"],
+            "image_urls": [it["url"] for it in images[:3]],
             "collected_at": now_kst.isoformat(),
         })
         added += 1
-        print(f"[Scout] 통과 ({score}점, 클러스터 {cand.get('cluster_count', 1)}) [{verdict['category'].upper()}] IMGS({len(image_items)}): {cand['raw_title']}", flush=True)
+        print(f"[Scout] 통과 ({score}점, 클러스터 {cand.get('cluster_count', 1)}) [{verdict['category'].upper()}] IMGS({len(images)}): {cand['raw_title']}", flush=True)
 
     queue.sort(key=lambda x: (int(x.get("score", 0)), x.get("collected_at", "")), reverse=True)
     queue = queue[:5]

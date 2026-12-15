@@ -437,36 +437,34 @@ def enforce_hl_after_first_heading(body_html: str) -> str:
     return intro + rest
 
 
-def inject_inline_images(body_html: str, inline_images: list[str], caption: str, alt_title: str) -> str:
+def inject_inline_images(body_html: str, inline_images: list[dict], default_caption: str, alt_title: str) -> str:
+    """
+    images[1] -> 첫 번째 <h2>/<h3> 소제목 직후 강제 삽입
+    images[2] -> 두 번째 <h2>/<h3> 소제목(SEOUL CULTURAL CONTEXT 등) 직후 강제 삽입
+    """
     if not inline_images:
         return body_html
 
-    # <h2> 또는 <h3> 소제목 위치를 찾아 2번째·3번째 소제목 앞에 2~3번 이미지 교차 삽입
-    matches = list(re.finditer(r"<h[23][^>]*>", body_html, re.IGNORECASE))
-    if len(matches) < 2:
-        figs = "".join([
-            f"""
-            <figure class="article-inline-figure">
-              <img src="{img_u}" alt="{alt_title}" class="js-zoomable" data-caption="{caption}" loading="lazy" />
-              <figcaption class="article-inline-caption"><span class="fig-caption-text">{caption}</span></figcaption>
-            </figure>
-            """
-            for img_u in inline_images[:2]
-        ])
-        return body_html + figs
-
-    # 삽입 지점: 2번째 소제목 앞, 3번째 소제목 앞 (역순 삽입으로 인덱스 유지)
-    insert_targets = matches[1:1 + len(inline_images[:2])]
-    result = body_html
-    for match, img_u in reversed(list(zip(insert_targets, inline_images[:2]))):
-        fig_html = f"""
-        <figure class="article-inline-figure">
-          <img src="{img_u}" alt="{alt_title}" class="js-zoomable" data-caption="{caption}" loading="lazy" />
-          <figcaption class="article-inline-caption"><span class="fig-caption-text">{caption}</span></figcaption>
+    def make_fig(item: dict) -> str:
+        img_u = item["url"] if isinstance(item, dict) else str(item)
+        cap = (item.get("caption") if isinstance(item, dict) else None) or default_caption
+        return f"""
+        <figure class="article-inline-media">
+          <img src="{img_u}" alt="{alt_title}" class="js-zoomable" data-caption="{cap}" loading="lazy" />
+          <figcaption><span class="fig-caption-text">{cap}</span></figcaption>
         </figure>
         """
-        idx = match.start()
-        result = result[:idx] + fig_html + result[idx:]
+
+    # <h2>...</h2> 또는 <h3>...</h3> 닫는 태그 직후 위치 탐색
+    matches = list(re.finditer(r"</h[23]>", body_html, re.IGNORECASE))
+    if not matches:
+        return body_html + "".join(make_fig(it) for it in inline_images[:2])
+
+    insert_targets = matches[:len(inline_images[:2])]
+    result = body_html
+    for match, item in reversed(list(zip(insert_targets, inline_images[:2]))):
+        idx = match.end()
+        result = result[:idx] + make_fig(item) + result[idx:]
     return result
 
 
@@ -876,12 +874,12 @@ def build_site() -> None:
             continue
 
         clean_src = parser.clean_source_name(cand.get("source_name", ""))
-        # 디폴트 이미지 제로 원칙: 검증된 실제 이미지가 없으면 기사 생성 스킵
-        image_items = cand.get("image_items") or []
-        if not image_items and cand.get("image_url"):
-            image_items = [{"url": cand["image_url"], "credit": format_photo_caption("", clean_src, "", cand["image_url"])}]
-        if not image_items:
-            print(f"[Builder] 검증된 이미지 없음으로 스킵: {cand['raw_title']}", flush=True)
+        # 발행 게이트키퍼: 검증된 실제 이미지 최소 2장 이상 확보되지 않으면 스킵
+        images_list = cand.get("images") or []
+        if not images_list and cand.get("image_urls"):
+            images_list = [{"url": u, "caption": format_photo_caption("", clean_src, "", u)} for u in cand["image_urls"][:3]]
+        if len(images_list) < 2:
+            print(f"[Builder] 검증된 이미지 {len(images_list)}장 (최소 2장 미달) 스킵: {cand['raw_title']}", flush=True)
             continue
 
         print(f"[Builder] 영문 기사 변환 시도 ({cand.get('score', 0)}점): {cand['raw_title']}", flush=True)
@@ -895,8 +893,8 @@ def build_site() -> None:
         date_prefix = now_kst.strftime("%Y%m%d")
         slug = f"{date_prefix}-{slugify(ai_data['title'])}.html"
 
-        image_urls = [it["url"] for it in image_items[:2]]
-        hero_credit = image_items[0].get("credit") or format_photo_caption(ai_data.get("photo_caption", ""), clean_src, "", image_urls[0])
+        image_urls = [it["url"] for it in images_list[:3]]
+        hero_credit = images_list[0].get("caption") or format_photo_caption(ai_data.get("photo_caption", ""), clean_src, "", image_urls[0])
         scene_desc = (ai_data.get("photo_caption") or "").strip()
         if scene_desc and not hero_credit.startswith(scene_desc):
             if scene_desc[-1] not in ".!?":
@@ -916,9 +914,9 @@ def build_site() -> None:
             "buzz_score": ai_data.get("buzz_score", 90),
             "dossier_facts": ai_data.get("dossier_facts", []),
             "body_html": ai_data["body_html"],
+            "images": images_list[:3],
             "image_url": image_urls[0],
             "image_urls": image_urls[:3],
-            "image_items": image_items[:3],
             "photo_caption": ai_data.get("photo_caption", ""),
             "poll": ai_data.get("poll") or get_post_poll({"category": cat_key}),
             "source_name": clean_src,
@@ -1038,9 +1036,12 @@ def build_site() -> None:
         )
         footer_html = render_footer(current_year)
 
-        post_images = (post.get("image_urls") or [post["image_url"]])[:3]
-        hero_image = post_images[0]
-        inline_images = post_images[1:3]
+        post_images_list = post.get("images") or [
+            {"url": u, "caption": post.get("image_credit", "")}
+            for u in (post.get("image_urls") or [post["image_url"]])[:3]
+        ]
+        hero_image = post_images_list[0]["url"]
+        inline_images = post_images_list[1:3]
         gallery_images = []
         caption_text = format_photo_caption(
             post.get("photo_caption", ""),

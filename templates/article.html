@@ -67,6 +67,7 @@
 
   .article-hero-caption,
   .article-inline-caption,
+  .article-inline-media figcaption,
   .gallery-item figcaption {
     position: absolute;
     left: 0;
@@ -83,6 +84,7 @@
   @media (min-width: 769px) {
     .article-hero-caption,
     .article-inline-caption,
+    .article-inline-media figcaption,
     .gallery-item figcaption {
       height: 50px;
       background: rgba(0, 0, 0, 0.80);
@@ -104,6 +106,7 @@
   @media (max-width: 768px) {
     .article-hero-caption,
     .article-inline-caption,
+    .article-inline-media figcaption,
     .gallery-item figcaption {
       height: 28px;
       background: rgba(0, 0, 0, 0.55);
@@ -242,7 +245,8 @@
     margin: 0;
   }
 
-  .article-inline-figure {
+  .article-inline-figure,
+  .article-inline-media {
     position: relative;
     overflow: hidden;
     margin: 1.75rem 0;
@@ -250,7 +254,8 @@
     background-color: var(--paper-card);
   }
 
-  .article-inline-figure img {
+  .article-inline-figure img,
+  .article-inline-media img {
     width: 100%;
     height: auto;
     display: block;
