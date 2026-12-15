@@ -130,26 +130,45 @@ def validate_image_url(url: str) -> bool:
 
 
 def get_youtube_thumbnail_item(video_id: str, channel_name: str) -> dict | None:
-    """2순위: YouTube 공식 채널 썸네일 (maxresdefault -> hqdefault)."""
+    """유튜브 RSS 썸네일 절대 우선: maxresdefault.jpg -> hqdefault.jpg (외부 검색 금지)."""
     if not video_id:
         return None
     for variant in ("maxresdefault.jpg", "hqdefault.jpg"):
         u = f"https://img.youtube.com/vi/{video_id}/{variant}"
-        if validate_image_url(u):
-            return {
-                "url": u,
-                "credit": f"Photo: {channel_name} / YouTube Official",
-            }
+        try:
+            status, data = http_get_bytes(u, headers=WEB_HEADERS, max_bytes=1_500_000)
+            if status == 200 and len(data) >= 8_000:
+                return {
+                    "url": u,
+                    "credit": f"Photo: {channel_name} / YouTube Official",
+                }
+        except Exception:
+            continue
     return None
 
 
-def search_wikimedia_commons_images(keyword: str, max_count: int = 2) -> list[dict]:
-    """3순위: Wikimedia Commons API (CC BY / CC BY-SA / Public Domain 실사 + 원작자/라이선스)."""
+WIKI_BLOCKED_META_KEYWORDS = (
+    "sport", "tennis", "football", "soccer", "baseball", "basketball",
+    "volleyball", "golf", "olympic", "politician", "athlete", "championship",
+    "tournament", "badminton", "swimming", "boxing", "wrestling", "cycling",
+    "hockey", "marathon", "stadium", "parliament", "minister", "senator"
+)
+
+
+def search_wikimedia_commons_images(keyword: str, max_count: int = 2, category: str = "kpop") -> list[dict]:
+    """3순위: Wikimedia Commons API (동명이인 스포츠/정치 차단 + K-pop/South Korean 키워드 결합)."""
     if not keyword:
         return []
+    kw_low = keyword.lower()
+    if not any(t in kw_low for t in ("k-pop", "kpop", "singer", "actor", "actress", "drama", "film", "bts", "seventeen", "blackpink")):
+        suffix = "K-pop OR South Korean singer" if category == "kpop" else "South Korean actor"
+        search_q = f"{keyword} {suffix}"
+    else:
+        search_q = keyword
+
     url = (
         "https://commons.wikimedia.org/w/api.php?action=query&generator=search"
-        f"&gsrnamespace=6&gsrlimit=12&gsrsearch={quote(keyword)}"
+        f"&gsrnamespace=6&gsrlimit=12&gsrsearch={quote(search_q)}"
         "&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1200&format=json"
     )
     results: list[dict] = []
@@ -172,9 +191,19 @@ def search_wikimedia_commons_images(keyword: str, max_count: int = 2) -> list[di
             height = int(info.get("thumbheight") or info.get("height") or 0)
             if width < config.MIN_IMAGE_WIDTH or height < config.MIN_IMAGE_HEIGHT:
                 continue
-            if not parser._is_valid_press_image(img_url, page.get("title", "")):
+            page_title = page.get("title", "")
+            if not parser._is_valid_press_image(img_url, page_title):
                 continue
             meta = info.get("extmetadata") or {}
+            # 동명이인 스포츠·정치인 이미지 원천 차단
+            meta_blob = " ".join([
+                page_title,
+                str((meta.get("ImageDescription") or {}).get("value", "")),
+                str((meta.get("Categories") or {}).get("value", "")),
+                str((meta.get("ObjectName") or {}).get("value", "")),
+            ]).lower()
+            if any(bad in meta_blob for bad in WIKI_BLOCKED_META_KEYWORDS):
+                continue
             lic_raw = str((meta.get("LicenseShortName") or {}).get("value", "")).strip()
             lic_low = lic_raw.lower()
             if not any(ok in lic_low for ok in ("cc by", "cc-by", "cc0", "public domain", "pd")):
@@ -250,29 +279,32 @@ def resolve_verified_images(
             seen.add(key)
             verified.append({"url": u, "credit": credit})
 
-    # 1순위: 국문 원문 기사 og:image / 본문 고화질 <img>
-    if not video_id:
-        raw_pool: list[str] = []
-        for u in (seed_images or []):
-            if u and u not in raw_pool:
-                raw_pool.append(u)
-        if article_url:
-            for u in parser.extract_article_images(article_url, max_images=5, timeout=TIMEOUT):
-                if u not in raw_pool:
-                    raw_pool.append(u)
-        for u in raw_pool:
-            if len(verified) >= 2:
-                break
-            if validate_image_url(u):
-                add_item(u, f"Photo: {clean_src} (Editorial Press)")
+    # 유튜브 공식 채널 RSS 항목: 외부 검색 절대 금지, yt:videoId 썸네일만 강제 사용
+    if not video_id and article_url and "youtube.com/watch" in article_url:
+        m_vid = re.search(r"[?&]v=([A-Za-z0-9_-]{11})", article_url)
+        if m_vid:
+            video_id = m_vid.group(1)
 
-    # 2순위: YouTube 공식 채널 썸네일
-    if video_id and len(verified) < 2:
+    if video_id:
         yt_item = get_youtube_thumbnail_item(video_id, clean_src)
-        if yt_item:
-            add_item(yt_item["url"], yt_item["credit"])
+        return [yt_item] if yt_item else []
 
-    # 3순위: Wikimedia Commons / TMDB (원문 이미지가 부족할 때만)
+    # 1순위: 국문 원문 기사 og:image / 본문 고화질 <img> 최우선
+    raw_pool: list[str] = []
+    for u in (seed_images or []):
+        if u and u not in raw_pool:
+            raw_pool.append(u)
+    if article_url:
+        for u in parser.extract_article_images(article_url, max_images=5, timeout=TIMEOUT):
+            if u not in raw_pool:
+                raw_pool.append(u)
+    for u in raw_pool:
+        if len(verified) >= 2:
+            break
+        if validate_image_url(u):
+            add_item(u, f"Photo: {clean_src} (Editorial Press)")
+
+    # 3순위: Wikimedia Commons / TMDB (국문 원문 이미지가 전혀 없을 때만)
     if len(verified) == 0 and entity_keyword:
         for item in search_wikimedia_commons_images(entity_keyword, max_count=2):
             add_item(item["url"], item["credit"])
