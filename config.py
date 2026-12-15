@@ -35,67 +35,69 @@ LEGACY_CATEGORY_MAP = {
     "culture": "ott",
 }
 
-# 4. 3순위 최후 안전장치: 카테고리별 고해상도 에디토리얼 기본 커버 이미지 풀 (작가 출처 포함)
-DEFAULT_CATEGORY_IMAGE_ITEMS = {
-    "kpop": [
-        {"url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Aditya Chinchure on Unsplash"},
-        {"url": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Vishnu R Nair on Unsplash"},
-        {"url": "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Anthony DELANOIX on Unsplash"},
-        {"url": "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Danny Howe on Unsplash"},
-    ],
-    "ott": [
-        {"url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Felix Mooneeram on Unsplash"},
-        {"url": "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Krists Luhaers on Unsplash"},
-        {"url": "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Denise Jans on Unsplash"},
-        {"url": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=85", "credit": "Photo by Jakob Owens on Unsplash"},
-    ],
-}
-
-DEFAULT_CATEGORY_IMAGE_POOLS = {
-    cat: [item["url"] for item in items]
-    for cat, items in DEFAULT_CATEGORY_IMAGE_ITEMS.items()
-}
-
-DEFAULT_CATEGORY_IMAGES = {
-    "kpop": DEFAULT_CATEGORY_IMAGE_POOLS["kpop"][0],
-    "ott": DEFAULT_CATEGORY_IMAGE_POOLS["ott"][0],
-}
-
-# 5. 영미권 타겟 글로벌 소스 (영문 K-Culture 전문 RSS + 한국 공식 연예/문화 RSS)
-GLOBAL_EN_FEEDS = [
+# 4. 한국 1차 속보 RSS 풀 (영미권보다 빠른 1차 속보 수집)
+KR_BREAKING_RSS_FEEDS = [
     {
-        "category_hint": "kpop",
-        "url": "https://www.soompi.com/feed",
-        "source_name": "Soompi"
+        "url": "https://www.yna.co.kr/rss/entertainment.xml",
+        "source_name": "Yonhap News"
     },
     {
-        "category_hint": "kpop",
-        "url": "https://news.google.com/rss/search?q=K-Pop+OR+BTS+OR+BLACKPINK+when:1d&hl=en-US&gl=US&ceid=US:en",
-        "source_name": "Google News K-Pop"
+        "url": "https://www.yna.co.kr/rss/culture.xml",
+        "source_name": "Yonhap News"
     },
-    {
-        "category_hint": "ott",
-        "url": "https://news.google.com/rss/search?q=K-Drama+OR+%22Korean+drama%22+OR+%22Korean+movie%22+when:1d&hl=en-US&gl=US&ceid=US:en",
-        "source_name": "Google News K-Drama & Film"
-    },
-]
-
-RSS_FEEDS = [
     {
         "url": "https://www.hankyung.com/feed/entertainment",
         "source_name": "Korea Economic Daily"
     },
     {
-        "url": "https://feed.koreatimes.co.kr/k/entertainment.xml",
-        "source_name": "The Korea Times"
+        "url": "https://www.mk.co.kr/rss/30000023/",
+        "source_name": "Maeil Business Star Today"
     },
     {
-        "url": "https://feed.koreatimes.co.kr/k/lifestyle.xml",
-        "source_name": "The Korea Times"
+        "url": "https://www.osen.co.kr/rss/enter.xml",
+        "source_name": "OSEN"
+    },
+    {
+        "url": "https://www.chosun.com/arc/outboundfeeds/rss/category/entertainments/?outputType=xml",
+        "source_name": "Chosun Ilbo"
     },
 ]
 
-# 6. 스카우트 및 HTTP 안전장치 설정
+# 5. 엔터 공식 YouTube 채널 RSS 풀 (티저·MV·트레일러 속보)
+YOUTUBE_OFFICIAL_FEEDS = [
+    {
+        "category_hint": "kpop",
+        "channel_id": "UC3IZKseVpdzPSBaWxBxundA",
+        "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC3IZKseVpdzPSBaWxBxundA",
+        "source_name": "HYBE LABELS"
+    },
+    {
+        "category_hint": "kpop",
+        "channel_id": "UCEf_Bc-KVd7onSeifS3py9g",
+        "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCEf_Bc-KVd7onSeifS3py9g",
+        "source_name": "SMTOWN"
+    },
+    {
+        "category_hint": "kpop",
+        "channel_id": "UCaO6TYtlC8U5ttz62hTrZgg",
+        "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCaO6TYtlC8U5ttz62hTrZgg",
+        "source_name": "JYP Entertainment"
+    },
+    {
+        "category_hint": "kpop",
+        "channel_id": "UCQi67q4kGdmnJaRzXhl1uMg",
+        "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCQi67q4kGdmnJaRzXhl1uMg",
+        "source_name": "YG Entertainment"
+    },
+    {
+        "category_hint": "ott",
+        "channel_id": "UCiEEF51uRAeZeCo8CJFhGWw",
+        "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCiEEF51uRAeZeCo8CJFhGWw",
+        "source_name": "Netflix Korea"
+    },
+]
+
+# 6. 스카우트 및 HTTP 안전장치 설정 (디폴트 이미지 폴백 0%)
 HTTP_TIMEOUT = 8
 MIN_SCOUT_SCORE = 75
 QUEUE_TTL_HOURS = 24

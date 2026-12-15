@@ -84,7 +84,7 @@ Otherwise, return ONLY a valid JSON object with these exact keys:
     "option_a": "Short Option A choice (max 34 chars)",
     "option_b": "Short Option B choice (max 34 chars)"
   }},
-  "body_html": "In-depth, original English editorial feature (MINIMUM 900 to 1,200 words) formatted strictly with <h2> chapter subheadings, <p> paragraphs, and 1-2 key sentences wrapped in <mark class=\"hl-reveal\">...</mark> ONLY after the first <h2>. You MUST end the body with these two mandatory sections: (1) <h2>SEOUL CULTURAL CONTEXT</h2> analyzing Korean local fandom/public reaction, industry backdrop, and historical comparisons that overseas readers might miss; and (2) <h2>KEY TAKEAWAYS &amp; DATA</h2> featuring a clean HTML <table> summarizing key figures, dates, platforms, and milestones. Do NOT include <h1>, <html>, or markdown."
+  "body_html": "Sharp, dense English magazine feature (550 to 750 words total) adapted from the Korean breaking source—NEVER literal translation. Use short 3-4 line paragraphs and 2 <h2> subheadings, wrapping 1-2 key sentences in <mark class=\"hl-reveal\">...</mark> ONLY after the first <h2>. You MUST end the body with these two mandatory blocks: (1) <h2>SEOUL CULTURAL CONTEXT</h2> (150-200 words explaining local Korean fandom/public reaction and industry background that overseas readers miss); and (2) <h2>KEY TAKEAWAYS</h2> containing a clean HTML <table> summarizing 3-4 key facts, dates, and numbers. Do NOT include <h1>, <html>, or markdown."
 }}
 
 Note on buzz_score: Rate global K-culture buzz potential as an integer between 82 and 99.
@@ -152,20 +152,40 @@ def update_weekly_debate(client: genai.Client, posts: list[dict], now_kst: datet
             "question": "Who owns the global K-Culture spotlight right now?",
             "option_a_label": "K-Pop Stadium World Tours",
             "option_a_sub": "Record-breaking global concert runs",
-            "option_a_img": config.DEFAULT_CATEGORY_IMAGES["kpop"],
+            "option_a_img": "",
             "option_a_slug": "kpop.html",
             "option_a_pct": 50,
             "option_b_label": "Korean Cinema on Global Lists",
             "option_b_sub": "Acclaimed auteurs & streaming hits",
-            "option_b_img": config.DEFAULT_CATEGORY_IMAGES["ott"],
+            "option_b_img": "",
             "option_b_slug": "ott.html",
             "option_b_pct": 50,
         }
 
+    # 반드시 실제 실사 이미지가 검증된 기사들에서만 후보 선정
+    valid_posts = [
+        p for p in posts
+        if p.get("image_url") and not any(
+            bad in p["image_url"].lower()
+            for bad in (
+                "images.unsplash.com/photo-1514525253161",
+                "images.unsplash.com/photo-1489599849927",
+                "images.unsplash.com/photo-1470229722913",
+                "images.unsplash.com/photo-1493225457124",
+                "images.unsplash.com/photo-1501386761578",
+                "images.unsplash.com/photo-1517604931442",
+                "images.unsplash.com/photo-1478720568477",
+                "images.unsplash.com/photo-1536440136628",
+            )
+        )
+    ]
+    if not valid_posts:
+        valid_posts = posts
+
     # 최근 3일 내 발행된 서로 다른 화제 기사 2건 우선 선정
     cutoff = now_kst - timedelta(days=3)
     recent = []
-    for p in posts:
+    for p in valid_posts:
         try:
             dt = datetime.fromisoformat(p.get("published_iso", ""))
             if dt.tzinfo is None:
@@ -174,7 +194,7 @@ def update_weekly_debate(client: genai.Client, posts: list[dict], now_kst: datet
                 recent.append(p)
         except Exception:
             continue
-    pool = recent if len(recent) >= 2 else posts
+    pool = recent if len(recent) >= 2 else valid_posts
 
     ranked = sorted(
         pool,
@@ -800,32 +820,11 @@ def build_site() -> None:
     )
     posts = load_json(config.POSTS_META_PATH, [])
     # 기존 레거시 카테고리(music/style/culture)를 2대 핵심 카테고리(kpop/ott)로 정규화
-    # 및 3순위 기본 이미지가 인접 기사에 중복 노출되지 않도록 풀 순환 분배
-    all_default_imgs = {
-        u for pool in config.DEFAULT_CATEGORY_IMAGE_POOLS.values() for u in pool
-    }
-    pool_idx = {"kpop": 0, "ott": 0}
-    prev_img = ""
     for p in posts:
         norm_cat = config.normalize_category(p.get("category", "kpop"))
         p["category"] = norm_cat
         p["category_label"] = config.CATEGORIES[norm_cat]["label"]
         p["category_slug"] = config.CATEGORIES[norm_cat]["slug"]
-
-        cur_img = p.get("image_url", "")
-        if cur_img in all_default_imgs:
-            cat_pool = config.DEFAULT_CATEGORY_IMAGE_POOLS[norm_cat]
-            picked = cat_pool[pool_idx[norm_cat] % len(cat_pool)]
-            if picked == prev_img:
-                pool_idx[norm_cat] += 1
-                picked = cat_pool[pool_idx[norm_cat] % len(cat_pool)]
-            pool_idx[norm_cat] += 1
-            p["image_url"] = picked
-            if p.get("image_urls"):
-                p["image_urls"][0] = picked
-            else:
-                p["image_urls"] = [picked]
-        prev_img = p.get("image_url", "")
 
     existing_urls = {p["source_url"] for p in posts}
     existing_titles = [p.get("raw_title", p["title"]) for p in posts]
@@ -852,6 +851,15 @@ def build_site() -> None:
         if cand.get("source_url") in existing_urls or parser.is_duplicate_topic(cand.get("raw_title", ""), existing_titles):
             continue
 
+        clean_src = parser.clean_source_name(cand.get("source_name", ""))
+        # 디폴트 이미지 제로 원칙: 검증된 실제 이미지가 없으면 기사 생성 스킵
+        image_items = cand.get("image_items") or []
+        if not image_items and cand.get("image_url"):
+            image_items = [{"url": cand["image_url"], "credit": format_photo_caption("", clean_src, "", cand["image_url"])}]
+        if not image_items:
+            print(f"[Builder] 검증된 이미지 없음으로 스킵: {cand['raw_title']}", flush=True)
+            continue
+
         print(f"[Builder] 영문 기사 변환 시도 ({cand.get('score', 0)}점): {cand['raw_title']}", flush=True)
         ai_data = generate_editorial_article(client, cand)
         if not ai_data:
@@ -863,12 +871,7 @@ def build_site() -> None:
         date_prefix = now_kst.strftime("%Y%m%d")
         slug = f"{date_prefix}-{slugify(ai_data['title'])}.html"
 
-        clean_src = parser.clean_source_name(cand.get("source_name", ""))
-        image_items = cand.get("image_items") or [
-            {"url": u, "credit": format_photo_caption("", clean_src, "", u)}
-            for u in (cand.get("image_urls") or [cand.get("image_url") or config.DEFAULT_CATEGORY_IMAGES[cat_key]])[:3]
-        ]
-        image_urls = [it["url"] for it in image_items[:3]]
+        image_urls = [it["url"] for it in image_items[:2]]
         hero_credit = image_items[0].get("credit") or format_photo_caption(ai_data.get("photo_caption", ""), clean_src, "", image_urls[0])
         scene_desc = (ai_data.get("photo_caption") or "").strip()
         if scene_desc and not hero_credit.startswith(scene_desc):
