@@ -810,6 +810,23 @@ def sync_stars_archive(posts: list[dict], now_kst: datetime) -> list[dict]:
         if is_initial_seed and len(stars) >= 5:
             break
 
+    # 모든 스타의 관련 기사에서 검증된 실제 보도사진 최대 3장 자동 보강 (로컬 파일이 있으면 로컬 최우선 유지)
+    for s in stars:
+        rel_posts = _match_star_posts(s, posts)
+        auto_subs = []
+        seen_u = {s.get("image_url", "").split("?")[0]}
+        for rp in rel_posts:
+            u = rp.get("image_url", "")
+            if not u or _is_default_img(u):
+                continue
+            k = u.split("?")[0]
+            if k not in seen_u:
+                seen_u.add(k)
+                auto_subs.append({"url": u, "caption": rp.get("image_credit", "Photo: Editorial Press")})
+            if len(auto_subs) >= 3:
+                break
+        s["auto_sub_images"] = auto_subs
+
     save_json(config.STARS_META_PATH, stars)
     return stars
 
@@ -837,39 +854,41 @@ def resolve_star_main_image(star: dict) -> tuple[str, str]:
     return star["image_url"], star.get("image_credit", "Photo: Editorial Press")
 
 
-def inject_star_sub_images(bio_html: str, slug: str, star_name: str) -> str:
+def inject_star_sub_images(bio_html: str, slug: str, star_name: str, auto_sub_images: list[dict] | None = None) -> str:
     """
-    assets/stars/{slug}-1 ~ {slug}-5 중 실제 존재하는 파일만 단락(</p>) 뒤에 순서대로 삽입.
-    문단 수보다 이미지가 많으면 본문 끝 바로 아래에 순서대로 배치.
-    존재하지 않는 슬롯은 아예 렌더링하지 않으며, onerror 이중 안전장치 적용.
+    로컬 assets/stars/{slug}-1 ~ {slug}-5가 있으면 최우선 표출,
+    없으면 관련 기사에서 자동 수집한 보도사진(auto_sub_images, 최대 3장)을 단락(</p>) 뒤에 표출.
     """
-    existing_subs: list[str] = []
+    auto_list = auto_sub_images or []
+    resolved_subs: list[tuple[str, str]] = []
     for idx in range(1, 6):
         found = find_local_star_image(f"{slug}-{idx}")
         if found:
-            existing_subs.append(found)
-    if not existing_subs:
+            resolved_subs.append((found, "Photo: Official Agency Archive"))
+        elif idx - 1 < len(auto_list):
+            item = auto_list[idx - 1]
+            resolved_subs.append((item["url"], item.get("caption", "Photo: Editorial Press")))
+    if not resolved_subs:
         return bio_html
 
-    def make_sub_fig(img_url: str) -> str:
+    def make_sub_fig(img_url: str, caption: str) -> str:
         return (
             f'\n<figure class="article-inline-media">'
             f'<img src="{img_url}" alt="{star_name}" loading="lazy" '
             f'onerror="this.closest(\'figure\').style.display=\'none\'" />'
-            f'<figcaption><span class="fig-caption-text">Photo: Official Agency Archive</span></figcaption>'
+            f'<figcaption><span class="fig-caption-text">{caption}</span></figcaption>'
             f'</figure>\n'
         )
 
     p_ends = list(re.finditer(r"</p>", bio_html, re.IGNORECASE))
-    in_body_count = min(len(p_ends), len(existing_subs))
+    in_body_count = min(len(p_ends), len(resolved_subs))
     result = bio_html
-    for match, img_u in reversed(list(zip(p_ends[:in_body_count], existing_subs[:in_body_count]))):
+    for match, (img_u, cap) in reversed(list(zip(p_ends[:in_body_count], resolved_subs[:in_body_count]))):
         pos = match.end()
-        result = result[:pos] + make_sub_fig(img_u) + result[pos:]
+        result = result[:pos] + make_sub_fig(img_u, cap) + result[pos:]
 
-    # 문단 수보다 남은 서브 이미지는 본문 끝 바로 아래에 순서대로 배치
-    for extra_u in existing_subs[in_body_count:]:
-        result += make_sub_fig(extra_u)
+    for extra_u, extra_cap in resolved_subs[in_body_count:]:
+        result += make_sub_fig(extra_u, extra_cap)
 
     return result
 
@@ -962,7 +981,7 @@ def build_stars_pages(stars: list[dict], posts: list[dict], issue_date_str: str,
     for s in stars:
         rel_posts = _match_star_posts(s, posts)
         main_img, main_credit = resolve_star_main_image(s)
-        enriched_bio = inject_star_sub_images(s["bio"], s["slug"], s["name"])
+        enriched_bio = inject_star_sub_images(s["bio"], s["slug"], s["name"], s.get("auto_sub_images"))
         rel_cards = "\n".join([
             f"""
             <a href="/{p['slug']}" class="rank-row" style="display:grid;grid-template-columns:108px 1fr;gap:1rem;align-items:center;padding:1rem 1.25rem;border-bottom:var(--border-thin);">
@@ -1150,6 +1169,75 @@ def render_article_poll_widget(post: dict) -> str:
     """
 
 
+def publish_scheduled_columns(posts: list[dict], existing_urls: set, now_kst: datetime) -> int:
+    """scheduled_columns/ 내 publish_at <= 현재 시각인 미발행 기획 칼럼을 정식 기사로 자동 발행."""
+    sched_dir = "scheduled_columns"
+    if not os.path.isdir(sched_dir):
+        return 0
+    published_cnt = 0
+    for fname in sorted(os.listdir(sched_dir)):
+        if not fname.endswith(".json"):
+            continue
+        fpath = os.path.join(sched_dir, fname)
+        col = load_json(fpath, {})
+        if not col or col.get("published") is True:
+            continue
+        pub_at_str = col.get("publish_at", "")
+        try:
+            pub_dt = datetime.fromisoformat(pub_at_str)
+            if pub_dt.tzinfo is None:
+                pub_dt = pub_dt.replace(tzinfo=KST)
+        except Exception:
+            continue
+        if pub_dt > now_kst:
+            continue
+
+        src_url = col.get("source_url", f"https://hallyuzine.com/editorial/{fname}")
+        if src_url in existing_urls:
+            col["published"] = True
+            save_json(fpath, col)
+            continue
+
+        cat_key = config.normalize_category(col.get("category", "kpop"))
+        cat_info = config.CATEGORIES[cat_key]
+        date_prefix = now_kst.strftime("%Y%m%d")
+        slug = f"{date_prefix}-{slugify(col['title'])}.html"
+        images_list = col.get("images") or []
+        image_urls = [it["url"] for it in images_list[:3]]
+        hero_caption = images_list[0].get("caption", "Photo: HALLYUZINE Editorial Desk") if images_list else ""
+
+        post_record = {
+            "slug": slug,
+            "category": cat_key,
+            "category_label": cat_info["label"],
+            "category_slug": cat_info["slug"],
+            "raw_title": col["title"],
+            "title": col["title"],
+            "subtitle": col.get("subtitle", ""),
+            "buzz_score": int(col.get("buzz_score", 94)),
+            "dossier_facts": col.get("dossier_facts", []),
+            "body_html": col["body_html"],
+            "images": images_list[:3],
+            "image_url": image_urls[0] if image_urls else "",
+            "image_urls": image_urls,
+            "photo_caption": "",
+            "poll": col.get("poll") or get_post_poll({"category": cat_key}),
+            "source_name": col.get("source_name", "HALLYUZINE Editorial Desk"),
+            "image_credit": hero_caption,
+            "source_url": src_url,
+            "published_iso": now_kst.isoformat(),
+            "published_display": now_kst.strftime("%b %d, %Y").upper(),
+        }
+        posts.insert(0, post_record)
+        existing_urls.add(src_url)
+        col["published"] = True
+        save_json(fpath, col)
+        published_cnt += 1
+        print(f"[Scheduled] 기획 칼럼 자동 발행 완료 [{cat_key.upper()}]: {col['title']}", flush=True)
+
+    return published_cnt
+
+
 def build_site() -> None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -1176,6 +1264,9 @@ def build_site() -> None:
 
     preferred_cats = get_balanced_category_order(posts)
     print(f"[Builder] 카테고리 우선순위 (적은 순): {preferred_cats}", flush=True)
+
+    # 예약된 고밀도 기획 칼럼 자동 발행 체크
+    sched_published = publish_scheduled_columns(posts, existing_urls, now_kst)
 
     # curated_queue.json에서 최고 점수 미발행 원석만 소비 (처리된 항목은 큐에서 제거)
     queue = load_json(config.CURATED_QUEUE_PATH, [])

@@ -2,8 +2,8 @@ name: HALLYUZINE Auto Publish
 
 on:
   schedule:
-    # 영미권 트래픽 피크 타임: 한국시간(KST) 08:30, 11:30, 18:30, 21:30, 01:30 실행 (하루 5회)
-    - cron: '30 23,2,9,12,16 * * *'
+    # 4시간마다 하루 6회 실행 (KST 01:30, 05:30, 09:30, 13:30, 17:30, 21:30)
+    - cron: '30 0,4,8,12,16,20 * * *'
   workflow_dispatch:
 
 permissions:
@@ -54,4 +54,5 @@ jobs:
           [ -f curated_queue.json ] && git add curated_queue.json || true
           [ -f weekly_debate.json ] && git add weekly_debate.json || true
           [ -f stars_meta.json ] && git add stars_meta.json || true
+          [ -d scheduled_columns ] && git add scheduled_columns/ || true
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: publish new HALLYUZINE issue" && git push)

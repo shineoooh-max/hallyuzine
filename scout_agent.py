@@ -448,7 +448,7 @@ def prune_expired_queue(queue: list[dict], now_kst: datetime) -> list[dict]:
     fresh = []
     for item in queue:
         imgs = item.get("images") or []
-        if len(imgs) < 2:
+        if len(imgs) < 1:
             continue
         ts = item.get("collected_at", "")
         try:
@@ -543,9 +543,9 @@ def run_scout() -> None:
             for bd in search_tmdb_backdrops(cand["raw_title"][:40], max_count=3 - len(images)):
                 append_unique(bd)
 
-        # [발행 게이트키퍼]: 검증 통과한 실제 관련 이미지 최소 2장 미만이면 LLM 호출 전 즉시 Skip!
-        if len(images) < 2:
-            print(f"[Scout] 이미지 {len(images)}장 (최소 2장 미달) 스킵: {cand['raw_title']}", flush=True)
+        # [발행 게이트키퍼]: 검증 통과한 실제 보도사진이 최소 1장 이상(권장 2~3장) 없으면 Skip!
+        if len(images) < 1:
+            print(f"[Scout] 검증된 실제 이미지 0장 스킵: {cand['raw_title']}", flush=True)
             continue
 
         verdict = evaluate_candidate(client, cand)
