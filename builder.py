@@ -773,42 +773,43 @@ def _match_star_posts(star: dict, posts: list[dict]) -> list[dict]:
     return matched
 
 
-def sync_stars_archive(posts: list[dict], now_kst: datetime) -> list[dict]:
-    """초기 시드 5명 생성 + 이후 1일 최대 MAX_NEW_STARS_PER_DAY(4건) 점진적 축적."""
+def sync_stars_archive(posts: list[dict], now_kst: datetime, allow_new_stars: bool = False) -> list[dict]:
+    """기존 스타 목록 유지 + allow_new_stars=True(매일 09:00 KST 전용 실행)일 때만 하루 최대 2명 신규 생성."""
     today_str = now_kst.strftime("%Y-%m-%d")
     stars = load_json(config.STARS_META_PATH, [])
     existing_slugs = {s["slug"] for s in stars}
 
-    created_today = sum(1 for s in stars if s.get("created_date") == today_str)
-    is_initial_seed = len(stars) == 0
-    limit = 5 if is_initial_seed else config.MAX_NEW_STARS_PER_DAY
+    if allow_new_stars or len(stars) == 0:
+        created_today = sum(1 for s in stars if s.get("created_date") == today_str)
+        is_initial_seed = len(stars) == 0
+        limit = 5 if is_initial_seed else config.MAX_NEW_STARS_PER_DAY
 
-    for seed in SEED_STARS_CATALOG:
-        if seed["slug"] in existing_slugs:
-            continue
-        if not is_initial_seed and created_today >= limit:
-            break
-        rel_posts = _match_star_posts(seed, posts)
-        valid_img_post = next((p for p in rel_posts if p.get("image_url") and not _is_default_img(p["image_url"])), None)
-        if not valid_img_post:
-            continue
-        if not is_initial_seed and len(rel_posts) < 2 and int(valid_img_post.get("buzz_score", 0)) < 92:
-            continue
-        stars.append({
-            "slug": seed["slug"],
-            "name": seed["name"],
-            "agency": seed["agency"],
-            "field": seed["field"],
-            "keywords": seed["keywords"],
-            "bio": seed["bio"],
-            "image_url": valid_img_post["image_url"],
-            "image_credit": valid_img_post.get("image_credit", "Photo: Editorial Press"),
-            "created_date": today_str,
-        })
-        existing_slugs.add(seed["slug"])
-        created_today += 1
-        if is_initial_seed and len(stars) >= 5:
-            break
+        for seed in SEED_STARS_CATALOG:
+            if seed["slug"] in existing_slugs:
+                continue
+            if not is_initial_seed and created_today >= limit:
+                break
+            rel_posts = _match_star_posts(seed, posts)
+            valid_img_post = next((p for p in rel_posts if p.get("image_url") and not _is_default_img(p["image_url"])), None)
+            if not valid_img_post:
+                continue
+            if not is_initial_seed and len(rel_posts) < 2 and int(valid_img_post.get("buzz_score", 0)) < 92:
+                continue
+            stars.append({
+                "slug": seed["slug"],
+                "name": seed["name"],
+                "agency": seed["agency"],
+                "field": seed["field"],
+                "keywords": seed["keywords"],
+                "bio": seed["bio"],
+                "image_url": valid_img_post["image_url"],
+                "image_credit": valid_img_post.get("image_credit", "Photo: Editorial Press"),
+                "created_date": today_str,
+            })
+            existing_slugs.add(seed["slug"])
+            created_today += 1
+            if is_initial_seed and len(stars) >= 5:
+                break
 
     # 모든 스타의 관련 기사에서 검증된 실제 보도사진 최대 3장 자동 보강 (로컬 파일이 있으면 로컬 최우선 유지)
     for s in stars:
@@ -1281,7 +1282,7 @@ def publish_scheduled_columns(posts: list[dict], existing_urls: set, now_kst: da
     return published_cnt
 
 
-def build_site() -> None:
+def build_site(allow_new_stars: bool = False) -> None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY 환경변수가 설정되지 않았습니다.")
@@ -1420,7 +1421,7 @@ def build_site() -> None:
         return
 
     debate = update_weekly_debate(client, posts, now_kst)
-    stars = sync_stars_archive(posts, now_kst)
+    stars = sync_stars_archive(posts, now_kst, allow_new_stars=allow_new_stars)
 
     # 1. 개별 기사 상세 페이지(article.html) 빌드
     article_tpl = load_template("article.html")
@@ -1721,4 +1722,8 @@ def build_site() -> None:
 
 
 if __name__ == "__main__":
-    build_site()
+    import sys
+    sync_stars_flag = "--sync-stars" in sys.argv
+    if sync_stars_flag:
+        config.ITEMS_PER_RUN = 0
+    build_site(allow_new_stars=sync_stars_flag)

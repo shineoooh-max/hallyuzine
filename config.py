@@ -121,7 +121,7 @@ ADSENSE_SLOT_MULTIPLEX_END = "3456789012"
 
 # 8. 발행 및 빌드 제어
 ITEMS_PER_RUN = 1
-MAX_NEW_STARS_PER_DAY = 4
+MAX_NEW_STARS_PER_DAY = 2
 CURATED_QUEUE_PATH = "curated_queue.json"
 POSTS_META_PATH = "posts_meta.json"
 DEBATE_META_PATH = "weekly_debate.json"
