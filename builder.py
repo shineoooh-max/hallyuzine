@@ -1327,12 +1327,14 @@ def build_site() -> None:
             continue
 
         clean_src = parser.clean_source_name(cand.get("source_name", ""))
-        # 발행 게이트키퍼: 검증된 실제 이미지 최소 2장 이상 확보되지 않으면 스킵
+        # 대표 이미지 1장 이상 확보되면 무조건 통과 (로컬 assets/articles/ 저장)
         images_list = cand.get("images") or []
         if not images_list and cand.get("image_urls"):
             images_list = [{"url": u, "caption": format_photo_caption("", clean_src, "", u)} for u in cand["image_urls"][:3]]
-        if len(images_list) < 2:
-            print(f"[Builder] 검증된 이미지 {len(images_list)}장 (최소 2장 미달) 스킵: {cand['raw_title']}", flush=True)
+        if not images_list and cand.get("image_url"):
+            images_list = [{"url": cand["image_url"], "caption": format_photo_caption("", clean_src, "", cand["image_url"])}]
+        if len(images_list) < 1:
+            print(f"[Builder] 유효 이미지 0장 스킵: {cand['raw_title']}", flush=True)
             continue
 
         print(f"[Builder] 영문 기사 변환 시도 ({cand.get('score', 0)}점): {cand['raw_title']}", flush=True)

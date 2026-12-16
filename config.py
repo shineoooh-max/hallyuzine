@@ -35,14 +35,10 @@ LEGACY_CATEGORY_MAP = {
     "culture": "ott",
 }
 
-# 4. 한국 1차 속보 RSS 풀 (영미권보다 빠른 1차 속보 수집)
+# 4. 한국 1급 연예·문화 매체 직통 RSS 풀 (8개 검증 완료)
 KR_BREAKING_RSS_FEEDS = [
     {
         "url": "https://www.yna.co.kr/rss/entertainment.xml",
-        "source_name": "Yonhap News"
-    },
-    {
-        "url": "https://www.yna.co.kr/rss/culture.xml",
         "source_name": "Yonhap News"
     },
     {
@@ -54,12 +50,24 @@ KR_BREAKING_RSS_FEEDS = [
         "source_name": "Maeil Business Star Today"
     },
     {
-        "url": "https://www.osen.co.kr/rss/enter.xml",
-        "source_name": "OSEN"
-    },
-    {
         "url": "https://www.chosun.com/arc/outboundfeeds/rss/category/entertainments/?outputType=xml",
         "source_name": "Chosun Ilbo"
+    },
+    {
+        "url": "https://rss.donga.com/entertainment.xml",
+        "source_name": "Donga Ilbo"
+    },
+    {
+        "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=14&plink=RSSREADER",
+        "source_name": "SBS Entertainment"
+    },
+    {
+        "url": "https://fs.jtbc.co.kr/RSS/entertainment.xml",
+        "source_name": "JTBC Entertainment"
+    },
+    {
+        "url": "https://www.mbn.co.kr/rss/enter/",
+        "source_name": "MBN Entertainment"
     },
 ]
 
@@ -97,13 +105,13 @@ YOUTUBE_OFFICIAL_FEEDS = [
     },
 ]
 
-# 6. 스카우트 및 HTTP 안전장치 설정 (디폴트 이미지 폴백 0%, 워터마크 포함 450px+ 보도사진 허용)
+# 6. 스카우트 및 HTTP 안전장치 설정 (대표 보도사진 1장 이상 확보 시 무조건 통과)
 HTTP_TIMEOUT = 8
-MIN_SCOUT_SCORE = 70
+MIN_SCOUT_SCORE = 55
 QUEUE_TTL_HOURS = 24
-MIN_IMAGE_WIDTH = 450
-MIN_IMAGE_HEIGHT = 250
-MIN_IMAGE_BYTES = 10 * 1024
+MIN_IMAGE_WIDTH = 360
+MIN_IMAGE_HEIGHT = 200
+MIN_IMAGE_BYTES = 5 * 1024
 
 # 7. 구글 애드센스 설정
 ADSENSE_CLIENT = "ca-pub-4793184080983542"

@@ -523,7 +523,9 @@ def run_scout() -> None:
     print(f"[Scout] 1차 수집 {len(raw_all)}건 (국문 {len(kr_raw)} + YT {len(yt_raw)}) -> 클러스터링 후 {len(clustered)}건", flush=True)
 
     added = 0
-    for cand in clustered[:12]:
+    for cand in clustered[:20]:
+        if added >= 8:
+            break
         images: list[dict] = []
         seen_u: set[str] = set(global_used_u)
         seen_f: set[str] = set(global_used_f)
@@ -604,7 +606,7 @@ def run_scout() -> None:
         print(f"[Scout] 통과 ({score}점, 클러스터 {cand.get('cluster_count', 1)}) [{verdict['category'].upper()}] IMGS({len(images)}): {cand['raw_title']}", flush=True)
 
     queue.sort(key=lambda x: (int(x.get("score", 0)), x.get("collected_at", "")), reverse=True)
-    queue = queue[:5]
+    queue = queue[:10]
 
     with open(config.CURATED_QUEUE_PATH, "w", encoding="utf-8") as f:
         json.dump(queue, f, ensure_ascii=False, indent=2)

@@ -1,1 +1,33 @@
-[]
+[
+  {
+    "score": 58,
+    "cluster_count": 1,
+    "category": "ott",
+    "raw_title": "[방송소식] 김희애·노상현의 치명적 로맨스…'골드디거' 내년 1월 첫선",
+    "source_url": "https://www.yna.co.kr/view/AKR20261216051100005",
+    "source_name": "Yonhap News",
+    "raw_text": "[JTBC 제공. 재판매 및 DB 금지]\n(서울=연합뉴스) 장진리 기자 = ▲ JTBC '골드디거' 내년 1월 첫 방송 = JTBC는 새 토일드라마 '골드디거'를 내년 1월 23일 오후 10시 40분 처음 방송한다고 16일 밝혔다.\n'골드디거'는 2019년 영국 BBC에서 방영한 동명 드라마가 원작으로, 성공한 중년 여성과 젊은 남성의 사랑을 그린 미스터리 로맨스물이다.\n김희애가 커리어의 정점에 오른 출판사 여름의 대표 민영주를 연기한다. 눈부신 사회적 성취와 달리 이혼의 아픔을 간직한 인물이다.\n노상현이 어느 날 민영주에게 다가온 치명적인 남자 정재희 역을 맡았다.\n[ENA 제공. 재판매 및 DB 금지]\n▲ ENA 의학 미스터리 추리쇼 '언노운' = ENA는 21일 오후 11시 20분 의학 미스터리 추리쇼 '언노운'을 처음 방송한다고 밝혔다.\n'언노운'은 의문의 죽음 등 과거의 사건을 두고 서로 다른 가설을 세운 뒤 이를 과학적으로 검증하는 내용을 담는다.\n슈퍼주니어 규현, 배우 이시원과 법의학자 유성호, 의료사건 전문 수사관 강윤석이 출연한다.\n제보는 카카오톡 okjebo <저작권자(c) 연합뉴스, 무단 전재-재배포, AI 학습 및 활용 금지> 2026/12/16 11:19 송고 2026년12월16일 11시19분 송고",
+    "entity_keyword": "Gold Digger",
+    "fact_sheet": [
+      "JTBC's new weekend mystery-romance drama 'Gold Digger' is set to premiere on January 23 at 10:40 PM KST.",
+      "The series stars veteran actress Kim Hee-ae and 'Pachinko' actor Noh Sang-hyun, and is a Korean adaptation of the 2019 BBC drama of the same name.",
+      "Global K-drama fans are watching for Noh Sang-hyun's next major lead role alongside Kim Hee-ae in a high-stakes romance."
+    ],
+    "images": [
+      {
+        "url": "https://img2.yna.co.kr/etc/inner/KR/2026/12/16/AKR20261216051100005_03_i_P4.jpg",
+        "caption": "Photo: Yonhap News (Editorial Press)"
+      },
+      {
+        "url": "https://img1.yna.co.kr/etc/inner/KR/2026/12/16/AKR20261216051100005_02_i_P4.jpg",
+        "caption": "Photo: Yonhap News (Editorial Press)"
+      }
+    ],
+    "image_url": "https://img2.yna.co.kr/etc/inner/KR/2026/12/16/AKR20261216051100005_03_i_P4.jpg",
+    "image_urls": [
+      "https://img2.yna.co.kr/etc/inner/KR/2026/12/16/AKR20261216051100005_03_i_P4.jpg",
+      "https://img1.yna.co.kr/etc/inner/KR/2026/12/16/AKR20261216051100005_02_i_P4.jpg"
+    ],
+    "collected_at": "2026-12-16T13:37:48.505851+09:00"
+  }
+]
