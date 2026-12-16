@@ -1169,6 +1169,48 @@ def render_article_poll_widget(post: dict) -> str:
     """
 
 
+def download_article_image_locally(url: str, slug_base: str, idx: int = 0) -> str:
+    """외부 보도사진을 assets/articles/{slug}.jpg 로 로컬 다운로드 저장해 깨짐·중복 방지."""
+    if not url:
+        return ""
+    if url.startswith("/assets/"):
+        return url
+    out_dir = os.path.join("assets", "articles")
+    os.makedirs(out_dir, exist_ok=True)
+    suffix = "" if idx == 0 else f"-{idx + 1}"
+    fname = f"{slug_base[:60]}{suffix}.jpg"
+    fpath = os.path.join(out_dir, fname)
+    try:
+        import urllib.request
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=config.HTTP_TIMEOUT) as resp:
+            if getattr(resp, "status", 200) == 200:
+                data = resp.read(3_500_000)
+                if len(data) >= 8_000:
+                    with open(fpath, "wb") as f:
+                        f.write(data)
+                    return f"/assets/articles/{fname}"
+    except Exception as e:
+        print(f"[Builder] 로컬 이미지 저장 폴백 ({url[:60]}): {e}", flush=True)
+    return url
+
+
+def localize_images_list(images_list: list[dict], slug_base: str) -> list[dict]:
+    localized = []
+    for idx, it in enumerate(images_list[:3]):
+        u = it["url"] if isinstance(it, dict) else str(it)
+        cap = it.get("caption", "Photo: Editorial Press") if isinstance(it, dict) else "Photo: Editorial Press"
+        local_u = download_article_image_locally(u, slug_base, idx=idx)
+        localized.append({"url": local_u, "caption": cap})
+    return localized
+
+
 def publish_scheduled_columns(posts: list[dict], existing_urls: set, now_kst: datetime) -> int:
     """scheduled_columns/ 내 publish_at <= 현재 시각인 미발행 기획 칼럼을 정식 기사로 자동 발행."""
     sched_dir = "scheduled_columns"
@@ -1201,8 +1243,9 @@ def publish_scheduled_columns(posts: list[dict], existing_urls: set, now_kst: da
         cat_key = config.normalize_category(col.get("category", "kpop"))
         cat_info = config.CATEGORIES[cat_key]
         date_prefix = now_kst.strftime("%Y%m%d")
-        slug = f"{date_prefix}-{slugify(col['title'])}.html"
-        images_list = col.get("images") or []
+        slug_base = f"{date_prefix}-{slugify(col['title'])}"
+        slug = f"{slug_base}.html"
+        images_list = localize_images_list(col.get("images") or [], slug_base)
         image_urls = [it["url"] for it in images_list[:3]]
         hero_caption = images_list[0].get("caption", "Photo: HALLYUZINE Editorial Desk") if images_list else ""
 
@@ -1301,8 +1344,10 @@ def build_site() -> None:
         cat_key = config.normalize_category(ai_data["category"])
         cat_info = config.CATEGORIES[cat_key]
         date_prefix = now_kst.strftime("%Y%m%d")
-        slug = f"{date_prefix}-{slugify(ai_data['title'])}.html"
+        slug_base = f"{date_prefix}-{slugify(ai_data['title'])}"
+        slug = f"{slug_base}.html"
 
+        images_list = localize_images_list(images_list[:3], slug_base)
         image_urls = [it["url"] for it in images_list[:3]]
         hero_credit = images_list[0].get("caption") or format_photo_caption(ai_data.get("photo_caption", ""), clean_src, "", image_urls[0])
         scene_desc = (ai_data.get("photo_caption") or "").strip()

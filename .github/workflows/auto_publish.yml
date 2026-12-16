@@ -2,8 +2,8 @@ name: HALLYUZINE Auto Publish
 
 on:
   schedule:
-    # 4시간마다 하루 6회 실행 (KST 01:30, 05:30, 09:30, 13:30, 17:30, 21:30)
-    - cron: '30 0,4,8,12,16,20 * * *'
+    # 4시간마다 정각 실행 (UTC 00,04,08,12,16,20 -> KST 01,05,09,13,17,21 / 하루 6회)
+    - cron: '0 */4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,14 +33,16 @@ jobs:
           python -m py_compile config.py parser.py scout_agent.py builder.py
 
       - name: Run HALLYUZINE scout agent
+        continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           python -u scout_agent.py
 
-      - name: Run HALLYUZINE builder
+      - name: Run HALLYUZINE builder (scheduled columns + news + dist)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
@@ -50,9 +52,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add posts_meta.json dist/
-          [ -f curated_queue.json ] && git add curated_queue.json || true
-          [ -f weekly_debate.json ] && git add weekly_debate.json || true
-          [ -f stars_meta.json ] && git add stars_meta.json || true
-          [ -d scheduled_columns ] && git add scheduled_columns/ || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: publish new HALLYUZINE issue" && git push)
+          git add -A
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: publish new HALLYUZINE issue" && git push origin main)

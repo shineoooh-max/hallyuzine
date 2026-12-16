@@ -462,6 +462,28 @@ def prune_expired_queue(queue: list[dict], now_kst: datetime) -> list[dict]:
     return fresh
 
 
+def collect_used_images(posts: list[dict], queue: list[dict]) -> tuple[set[str], set[str]]:
+    """전체 기사 DB와 큐에 이미 사용된 모든 이미지 URL/파일명 수집 (전역 중복 차단 필터)."""
+    used_u: set[str] = set()
+    used_f: set[str] = set()
+    for rec in list(posts) + list(queue):
+        urls = []
+        if rec.get("image_url"):
+            urls.append(rec["image_url"])
+        for u in rec.get("image_urls") or []:
+            urls.append(u)
+        for it in rec.get("images") or []:
+            if isinstance(it, dict) and it.get("url"):
+                urls.append(it["url"])
+        for u in urls:
+            uk, fk = _img_dedupe_key(u)
+            if uk:
+                used_u.add(uk)
+            if fk:
+                used_f.add(fk)
+    return used_u, used_f
+
+
 def run_scout() -> None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -492,6 +514,7 @@ def run_scout() -> None:
     queue = prune_expired_queue(queue, now_kst)
     existing_urls = {p.get("source_url", "") for p in posts} | {q.get("source_url", "") for q in queue}
     existing_titles = [p.get("raw_title", p.get("title", "")) for p in posts] + [q.get("raw_title", "") for q in queue]
+    global_used_u, global_used_f = collect_used_images(posts, queue)
 
     kr_raw = fetch_kr_breaking_candidates(existing_urls)
     yt_raw = fetch_youtube_official_candidates(existing_urls)
@@ -502,8 +525,8 @@ def run_scout() -> None:
     added = 0
     for cand in clustered[:12]:
         images: list[dict] = []
-        seen_u: set[str] = set()
-        seen_f: set[str] = set()
+        seen_u: set[str] = set(global_used_u)
+        seen_f: set[str] = set(global_used_f)
 
         def append_unique(item: dict | None) -> None:
             if not item or len(images) >= 3:
@@ -572,6 +595,11 @@ def run_scout() -> None:
             "image_urls": [it["url"] for it in images[:3]],
             "collected_at": now_kst.isoformat(),
         })
+        for it in images[:3]:
+            uk, fk = _img_dedupe_key(it["url"])
+            global_used_u.add(uk)
+            if fk:
+                global_used_f.add(fk)
         added += 1
         print(f"[Scout] 통과 ({score}점, 클러스터 {cand.get('cluster_count', 1)}) [{verdict['category'].upper()}] IMGS({len(images)}): {cand['raw_title']}", flush=True)
 
