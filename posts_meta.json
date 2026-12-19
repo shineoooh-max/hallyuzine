@@ -1,5 +1,47 @@
 [
   {
+    "slug": "20261219-btss-arirang-and-silica-gel-land-on-nmes-best-albums-of-2026.html",
+    "category": "kpop",
+    "category_label": "K-POP",
+    "category_slug": "kpop.html",
+    "raw_title": "방탄소년단 '아리랑', 英 NME '2026년 최고의 앨범' 34위",
+    "title": "BTS’s ‘ARIRANG’ and Silica Gel Land on NME’s Best Albums of 2026",
+    "subtitle": "From a historic March comeback to year-end British critical acclaim, Korean acts dominate global year-end lists.",
+    "buzz_score": 95,
+    "dossier_facts": [
+      "BTS's fifth studio album 'ARIRANG' ranked No. 34 on NME's 'The 50 best albums of 2026', alongside Olivia Rodrigo, Madonna, and Tinashe.",
+      "Google named BTS's March 2026 full-group return the 'top trending comeback of 2026' in its annual global search report.",
+      "Korean indie-rock band Silica Gel also cracked NME's top 50 at No. 48 with their third studio album, 'Ballad Of You'."
+    ],
+    "body_html": "<p>Year-end music lists are notoriously territorial, often favoring Western indie darlings and legacy pop juggernauts. Yet NME’s newly unveiled <em>The 50 best albums of 2026</em> makes room for two distinct sides of South Korea’s musical export: global pop titans BTS and psychedelic indie-rockers Silica Gel.</p><p>On December 18, the British music publication ranked BTS’s fifth studio album, <em>ARIRANG</em>, at No. 34. The placement puts the septet in the company of Olivia Rodrigo, Madonna, and Tinashe, capping off a year defined by their long-awaited March full-group return.</p><h2>THE WEIGHT OF ‘ARIRANG’</h2><p>For a group that spent years away from the studio due to mandatory military service, the stakes of a fifth album were astronomical. NME noted that BTS’s March comeback arrived with massive cultural force, anchored by a record that balanced Korean musical roots with global pop ambition. <mark class=\"hl-reveal\">Rather than chasing fleeting TikTok trends, BTS leaned into cultural specificity—and Western critics rewarded them for it.</mark></p><p>The critical nod mirrors the group’s sheer digital dominance this year. Google’s annual search report officially crowned their March return the “top trending comeback of 2026,” proving that ARMY’s mobilization translated into mainstream global curiosity.</p><p>Further down the list at No. 48, Silica Gel’s third studio album, <em>Ballad Of You</em>, earned praise for its fearless experimentation. NME commended the band for never losing sight of fun, calling the record an unpredictable, curiosity-inducing listen.</p><h2>SEOUL CULTURAL CONTEXT</h2><p>In South Korea, the dual recognition is being celebrated as a watershed moment for both mainstream K-pop and the domestic band scene. While BTS’s inclusion was widely anticipated by local fans following the massive domestic reception of <em>ARIRANG</em>—named after Korea’s most iconic folk song—Silica Gel’s placement at No. 48 sparked intense pride across Seoul’s indie circuit. Korean netizens on platforms like TheQoo and X highlighted how rare it is for a non-idol Korean rock band to break into British year-end rankings. For years, the “K-band” boom has been simmering in Hongdae clubs and festival circuits; seeing Silica Gel’s CAM-backed release sit alongside global pop royalty signals to the Korean industry that experimental rock has genuine international legs.</p><h2>KEY TAKEAWAYS</h2><table><thead><tr><th>Artist</th><th>Album</th><th>2026 Milestone</th><th>Source</th></tr></thead><tbody><tr><td>BTS</td><td><em>ARIRANG</em> (5th Studio Album)</td><td>Ranked No. 34 on Best Albums of 2026</td><td>NME</td></tr><tr><td>BTS</td><td>March 2026 Comeback</td><td>Named Top Trending Comeback of 2026</td><td>Google</td></tr><tr><td>Silica Gel</td><td><em>Ballad Of You</em> (3rd Studio Album)</td><td>Ranked No. 48 on Best Albums of 2026</td><td>NME</td></tr></tbody></table>",
+    "images": [
+      {
+        "url": "/assets/articles/20261219-btss-arirang-and-silica-gel-land-on-nmes-best-album.jpg",
+        "caption": "Photo: Yonhap News (Editorial Press)"
+      },
+      {
+        "url": "/assets/articles/20261219-btss-arirang-and-silica-gel-land-on-nmes-best-album-2.jpg",
+        "caption": "Photo: Yonhap News (Editorial Press)"
+      }
+    ],
+    "image_url": "/assets/articles/20261219-btss-arirang-and-silica-gel-land-on-nmes-best-album.jpg",
+    "image_urls": [
+      "/assets/articles/20261219-btss-arirang-and-silica-gel-land-on-nmes-best-album.jpg",
+      "/assets/articles/20261219-btss-arirang-and-silica-gel-land-on-nmes-best-album-2.jpg"
+    ],
+    "photo_caption": "BTS poses for promotional portraits ahead of their 2026 full-group album release.",
+    "poll": {
+      "question": "Which Korean album on NME’s 2026 list defined your year?",
+      "option_a": "BTS – 'ARIRANG' (No. 34)",
+      "option_b": "Silica Gel – 'Ballad Of You' (No. 48)"
+    },
+    "source_name": "Yonhap News",
+    "image_credit": "BTS poses for promotional portraits ahead of their 2026 full-group album release. (Photo: Yonhap News (Editorial Press))",
+    "source_url": "https://www.yna.co.kr/view/AKR20261219033800005",
+    "published_iso": "2026-12-19T13:02:31.343148+09:00",
+    "published_display": "DEC 19, 2026"
+  },
+  {
     "slug": "20261219-song-hye-kyo-and-gong-yoo-turn-gritty-in-netflixs-tantara.html",
     "category": "ott",
     "category_label": "OTT & FILM",
