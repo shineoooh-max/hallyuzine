@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "score": 58,
+    "cluster_count": 1,
+    "category": "ott",
+    "raw_title": "전도연, 美 영화제서 공로상…\"세계서 가장 존경받는 배우\"",
+    "source_url": "https://www.hankyung.com/article/2026121754107",
+    "source_name": "Korea Economic Daily",
+    "raw_text": "사진=한경DB 배우 전도연이 영화 '가능한 사랑'에서 보여준 연기력과 지난 30년간의 작품 활동을 인정받아 미국 팜스프링스국제영화제(PSIFF)에서 공로상을 받게 됐다. 16일(현지시간) 팜스프링스국제영화제 공식 홈페이지에 따르면 전도연은 데저트 팜 공로상 여배우 부문 수상자로 이름을 올렸다. 영화제 주최 측은 선정 배경에 대해 \"30년 동안 전도연은 세계 영화계에서 가장 특별하고 존경받는 여배우 중 하나로 자리매김해왔다\"며 \"'가능한 사랑'에서 미옥으로 보여준 놀라운 연기는 그녀의 탁월한 예술성과 깊은 표현력, 문화권을 초월해 관객을 사로잡는 능력을 입증했다\"고 설명했다. 그러면서 1997년 영화 '접속'을 비롯해 '밀양', '하녀', '길복순', '자백의 대가' 등 전도연의 주요 출연작을 조명하며 데뷔 이후 꾸준히 연기 변신을 거듭해 왔다고 평가했다. 1990년 시작된 팜스프링스국제영화제는 미국의 주요 영화제 중 하나다. 한국 배우로는 2008년 송강호가 영화 '밀양'으로 남우주연상을 수상했다. 이번 영화제는 내년 1월 7일부터 18일까지 미국 팜스프링스 컨벤션 센터에서 열린다. 박수림 한경닷컴 기자 paksr365@hankyung.com",
+    "entity_keyword": "Jeon Do-yeon",
+    "fact_sheet": [
+      "Jeon Do-yeon has been named the recipient of the Desert Palm Achievement Award (Actress) at the Palm Springs International Film Festival (PSIFF), running January 7–18 in the US.",
+      "The festival honored her 30-year career and her performance as Mi-ok in the film 'Possible Love', also spotlighting her roles in 'Kill Boksoon', 'The Price of Confession', and 'Secret Sunshine'.",
+      "She is the first Korean actor to win at PSIFF since Song Kang-ho in 2008, underscoring the global prestige of Korean cinema and Netflix K-content stars."
+    ],
+    "images": [
+      {
+        "url": "https://img.hankyung.com/photo/202612/01.46771985.1.jpg",
+        "caption": "Photo: Korea Economic Daily (Editorial Press)"
+      }
+    ],
+    "image_url": "https://img.hankyung.com/photo/202612/01.46771985.1.jpg",
+    "image_urls": [
+      "https://img.hankyung.com/photo/202612/01.46771985.1.jpg"
+    ],
+    "collected_at": "2026-12-21T01:53:22.165927+09:00"
+  }
+]
