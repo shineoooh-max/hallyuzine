@@ -1,14 +1,14 @@
 {
   "week_key": "2026-W52-R1",
-  "question": "Which K-Culture moment owns the global spotlight right now?",
+  "question": "Which K-Culture moment owned the spotlight this week?",
   "option_a_label": "IU's solo album 'Unknown Person'",
-  "option_a_sub": "First studio album in six years, 12 self-penned tracks, zero features.",
+  "option_a_sub": "No features, 12 self-penned tracks, and a global production team.",
   "option_a_img": "/assets/articles/20261222-iu-goes-sololiterallyon-her-first-studio-album-in-n.jpg",
   "option_a_slug": "20261222-iu-goes-sololiterallyon-her-first-studio-album-in-nearly-six-year.html",
   "option_a_pct": 50,
-  "option_b_label": "Song Hye-kyo and Gong Yoo's 'Tantara'",
-  "option_b_sub": "Hits #6 globally on Netflix as its gritty adult arc shifts into high gear.",
-  "option_b_img": "/assets/articles/20261219-song-hye-kyo-and-gong-yoo-turn-gritty-in-netflixs-t.jpg",
-  "option_b_slug": "20261219-song-hye-kyo-and-gong-yoo-turn-gritty-in-netflixs-tantara.html",
+  "option_b_label": "'Slowly and Intensely' Episode 14 debate",
+  "option_b_sub": "Song Hye-kyo and Gong Yoo's 19+ Netflix drama divides global viewers.",
+  "option_b_img": "/assets/articles/20261221-song-hye-kyo-and-gong-yoos-netflix-drama-sparks-deb.jpg",
+  "option_b_slug": "20261221-song-hye-kyo-and-gong-yoos-netflix-drama-sparks-debate-with-episo.html",
   "option_b_pct": 50
 }
