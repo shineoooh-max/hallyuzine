@@ -171,42 +171,6 @@
     "collected_at": "2026-12-26T13:45:52.127707+09:00"
   },
   {
-    "score": 72,
-    "cluster_count": 1,
-    "category": "kpop",
-    "raw_title": "[포토+] 라이즈, '눈이 맑아지는 비주얼' (SBS 가요대전)",
-    "source_url": "https://www.hankyung.com/article/202612241626H",
-    "source_name": "Korea Economic Daily",
-    "raw_text": "그룹 라이즈가 24일 오후 경기도 고양시 킨텍스에서 열린 30주년 'SBS 가요대전' 레드카펫 행사에 참석해 포즈를 취하고 있다. 변성현 한경닷컴 기자 byun84@hankyung.com",
-    "entity_keyword": "RIIZE",
-    "fact_sheet": [
-      "Fact 1: RIIZE attended the red carpet event for the 30th anniversary SBS Gayo Daejeon at KINTEX in Goyang on December 24.",
-      "Fact 2: The SM Entertainment boy group posed for press photos ahead of the year-end K-pop music festival.",
-      "Fact 3: Global 10-30 K-pop fans actively follow year-end festival red carpet appearances and styling from leading 5th-gen groups like RIIZE."
-    ],
-    "images": [
-      {
-        "url": "https://img.hankyung.com/photo/202612/03.46845272.1.jpg",
-        "caption": "Photo: Korea Economic Daily (Editorial Press)"
-      },
-      {
-        "url": "https://img.hankyung.com/photo/202612/03.46845275.1.jpg",
-        "caption": "Photo: Korea Economic Daily (Editorial Press)"
-      },
-      {
-        "url": "https://img.hankyung.com/photo/202612/03.46845274.1.jpg",
-        "caption": "Photo: Korea Economic Daily (Editorial Press)"
-      }
-    ],
-    "image_url": "https://img.hankyung.com/photo/202612/03.46845272.1.jpg",
-    "image_urls": [
-      "https://img.hankyung.com/photo/202612/03.46845272.1.jpg",
-      "https://img.hankyung.com/photo/202612/03.46845275.1.jpg",
-      "https://img.hankyung.com/photo/202612/03.46845274.1.jpg"
-    ],
-    "collected_at": "2026-12-25T13:50:04.417397+09:00"
-  },
-  {
     "score": 70,
     "cluster_count": 1,
     "category": "kpop",
@@ -243,29 +207,34 @@
     "collected_at": "2026-12-26T00:29:34.956634+09:00"
   },
   {
-    "score": 70,
-    "cluster_count": 1,
+    "score": 66,
+    "cluster_count": 2,
     "category": "kpop",
-    "raw_title": "유스피어, '사랑타령'으로 물들일 크리스마스..오늘(25일) 발매",
-    "source_url": "https://www.chosun.com/entertainments/music/2026/12/25/GFRTSY3BMRRWMMBWMU4WKYLDMU/",
-    "source_name": "Chosun Ilbo",
-    "raw_text": "유스피어, '사랑타령'으로 물들일 크리스마스..오늘(25일) 발매\n[OSEN=장우영 기자] 그룹 USPEER (유스피어 : 시안, 소이, 서유, 다온, 채나, 로아)의 스페셜 싱글 ‘사랑타령 (Narr.기안84)’이 크리스마스를 더욱 따뜻하게 물들인다.USPEER는 25일 오후 2시, 각종 음원 사이트를 통해 새 스페셜 싱글 ‘사랑타령 (Narr.기안84)’ 음원과 뮤직비디오를 공개한다.USPEER의 스페셜 싱글 ‘사랑타",
-    "entity_keyword": "USPEER",
+    "raw_title": "[포토+] A2O 라이트, '깜찍함 가득~' (SBS 가요대전)",
+    "source_url": "https://www.hankyung.com/article/202612252620H",
+    "source_name": "Korea Economic Daily",
+    "raw_text": "그룹 A2O 라이트가 25일 오후 경기도 고양시 킨텍스에서 열린 30주년 'SBS 가요대전' 레드카펫 행사에 참석해 포즈를 취하고 있다. 변성현 한경닷컴 기자 byun84@hankyung.com",
+    "entity_keyword": "A2O Light",
     "fact_sheet": [
-      "Fact 1: K-Pop girl group USPEER is releasing their new special Christmas single 'Sarangtaryeong (Narr. Kian84)' along with its music video on December 25 at 2 PM KST.",
-      "Fact 2: The group consists of members Sian, Soi, Seoyu, Daon, Chaena, and Roa, and the track features narration by popular Korean entertainer Kian84.",
-      "Fact 3: Global K-Pop fans are tuning in for the group's seasonal holiday release and the unexpected collaboration with Kian84."
+      "Fact 1: K-Pop group A2O Light attended the red carpet event for the 30th anniversary SBS Gayo Daejeon at KINTEX in Goyang on the 25th.",
+      "Fact 2: SBS Gayo Daejeon is one of South Korea's major annual year-end K-Pop music festivals.",
+      "Fact 3: Global K-Pop fans follow year-end festival red carpet appearances and styling from emerging groups."
     ],
     "images": [
       {
-        "url": "https://www.chosun.com/resizer/v2/GM4GMNZXGU3DCZLBGVQWEMRWGI.jpg?auth=0e5a4bed17cbff8a34c8482a15852d6a61b18eb8cdf0b997bfb872fb2f72d06b&width=650&height=341&smart=true",
-        "caption": "Photo: Chosun Ilbo (Editorial Press)"
+        "url": "https://img.hankyung.com/photo/202612/03.46849841.1.jpg",
+        "caption": "Photo: Korea Economic Daily (Editorial Press)"
+      },
+      {
+        "url": "https://img.hankyung.com/photo/202612/03.46849840.1.jpg",
+        "caption": "Photo: Korea Economic Daily (Editorial Press)"
       }
     ],
-    "image_url": "https://www.chosun.com/resizer/v2/GM4GMNZXGU3DCZLBGVQWEMRWGI.jpg?auth=0e5a4bed17cbff8a34c8482a15852d6a61b18eb8cdf0b997bfb872fb2f72d06b&width=650&height=341&smart=true",
+    "image_url": "https://img.hankyung.com/photo/202612/03.46849841.1.jpg",
     "image_urls": [
-      "https://www.chosun.com/resizer/v2/GM4GMNZXGU3DCZLBGVQWEMRWGI.jpg?auth=0e5a4bed17cbff8a34c8482a15852d6a61b18eb8cdf0b997bfb872fb2f72d06b&width=650&height=341&smart=true"
+      "https://img.hankyung.com/photo/202612/03.46849841.1.jpg",
+      "https://img.hankyung.com/photo/202612/03.46849840.1.jpg"
     ],
-    "collected_at": "2026-12-25T13:50:04.417397+09:00"
+    "collected_at": "2026-12-26T23:42:55.176975+09:00"
   }
 ]
